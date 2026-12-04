@@ -355,6 +355,10 @@
             </nav>
 
             <div class="p-3 border-t sidebar-divider space-y-1.5">
+                <button onclick="openRecoveryModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 transition">
+                    <i class="fa-solid fa-clock-rotate-left w-5 text-center text-sm"></i>
+                    <span class="sidebar-label">استعادة البيانات القديمة</span>
+                </button>
                 <button onclick="openPortalManagerModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition">
                     <i class="fa-solid fa-globe w-5 text-center text-sm"></i>
                     <span class="sidebar-label">إدارة واجهة العملاء</span>
@@ -385,6 +389,10 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="openRecoveryModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition" title="استعادة البيانات القديمة">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="hidden md:inline">استعادة البيانات</span>
+                    </button>
                     <button onclick="openPortalManagerModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl brand-soft-bg brand-text border brand-border text-xs font-bold transition" title="تعديل واجهة العملاء">
                         <i class="fa-solid fa-globe"></i>
                         <span class="hidden sm:inline">واجهة العملاء</span>
@@ -400,15 +408,31 @@
                 </div>
             </header>
 
+            <!-- Recovery Alert Banner (Shown if older storage keys are detected) -->
+            <div id="recoveryAlertBanner" class="hidden mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-emerald-900 font-bold">
+                    <i class="fa-solid fa-database text-emerald-600 text-base"></i>
+                    <span id="recoveryAlertText">تم العثور على بيانات محفوظة سابقًا في ذاكرة جهازك! يمكنك استعادتها الآن بضغطة واحدة.</span>
+                </div>
+                <button onclick="openRecoveryModal()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shrink-0">
+                    فتح أداة الاستعادة
+                </button>
+            </div>
+
             <!-- Sample Data Notice Banner -->
             <div id="sampleDataBanner" class="hidden mx-4 sm:mx-6 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 text-amber-800 font-semibold">
                     <i class="fa-solid fa-circle-info text-amber-600"></i>
-                    <span>توجد بيانات تجريبية لتوضيح النظام. يمكنك مسحها والبدء ببياناتك الفعلية في أي وقت.</span>
+                    <span>توجد بيانات تجريبية لتوضيح النظام. يمكنك مسحها أو استعادة بياناتك القديمة من ذاكرة الجهاز.</span>
                 </div>
-                <button onclick="confirmClearSampleData()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition shrink-0">
-                    مسح البيانات التجريبية
-                </button>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="openRecoveryModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+                        فحص البيانات القديمة
+                    </button>
+                    <button onclick="confirmClearSampleData()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
+                        مسح التجريبية
+                    </button>
+                </div>
             </div>
 
             <!-- Admin Dynamic Views -->
@@ -747,6 +771,35 @@
     </div>
 
     <!-- ==================== MODALS ==================== -->
+
+    <!-- Data Recovery Modal (Scans all browser LocalStorage keys) -->
+    <div id="recoveryModal" class="fixed inset-0 z-[55] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col modal-animate">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+                    <span>أداة استعادة البيانات القديمة من ذاكرة الجهاز</span>
+                </h3>
+                <button onclick="closeModal('recoveryModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 space-y-4 overflow-y-auto">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    تقوم هذه الأداة بفحص <strong>جميع مفاتيح التخزين (LocalStorage)</strong> المحفوظة في متصفحك على هذا الرابط لاسترجاع بياناتك القديمة (العملاء، المشاريع، المدفوعات، المهام، والفريق) دون فقدان.
+                </div>
+
+                <div id="recoveryKeysList" class="space-y-3"></div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <p class="text-xs font-bold text-slate-700">هل لديك ملف نسخة احتياطية (JSON) على جهازك؟</p>
+                    <label class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs cursor-pointer transition">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>استيراد ملف نسخة احتياطية (JSON)</span>
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Admin PIN Login Modal -->
     <div id="adminPinModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1208,9 +1261,9 @@
                     </div>
                 </div>
 
-                <!-- Backup & Restore -->
+                <!-- Backup, Restore & Recovery -->
                 <div class="pt-4 border-t border-slate-100 space-y-2">
-                    <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-database text-indigo-600"></i><span>النسخ الاحتياطي والاستعادة</span></h4>
+                    <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-database text-indigo-600"></i><span>النسخ الاحتياطي واستعادة البيانات</span></h4>
                     <div class="flex gap-2">
                         <button type="button" onclick="exportBackupJSON()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 text-white font-bold text-xs"><i class="fa-solid fa-download ml-1"></i>تصدير JSON</button>
                         <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs text-center cursor-pointer">
@@ -1218,6 +1271,9 @@
                             <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                         </label>
                     </div>
+                    <button type="button" onclick="closeModal('settingsModal'); openRecoveryModal();" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition">
+                        <i class="fa-solid fa-clock-rotate-left ml-1"></i>فحص واستعادة البيانات القديمة من ذاكرة المتصفح
+                    </button>
                 </div>
             </div>
         </div>
@@ -1342,6 +1398,166 @@
             };
         }
 
+        // ==================== SMART BACKWARD-COMPATIBILITY & RECOVERY ENGINE ====================
+        function normalizeImportedData(data) {
+            if (!data || typeof data !== 'object') return;
+            const scalarKeys = ['currency','logo','brandPrimary','brandSecondary','adminPin','centerWhatsapp','centerTagline','centerHours','heroBadge','heroTitle','heroSub','contactSub'];
+            scalarKeys.forEach(k => {
+                if (data[k] !== undefined && data[k] !== null && data[k] !== '') state[k] = data[k];
+            });
+            if (data.appLogo && !state.logo) state.logo = data.appLogo;
+
+            if (Array.isArray(data.clients)) state.clients = data.clients;
+            if (Array.isArray(data.projects)) {
+                state.projects = data.projects.map(p => ({
+                    ...p,
+                    services: Array.isArray(p.services) && p.services.length ? p.services : [p.serviceType || 'تدقيق لغوي'],
+                    status: p.status === 'مراجعة' ? 'قيد المراجعة' : (p.status || 'جديد'),
+                    currency: p.currency || state.currency
+                }));
+            }
+            if (Array.isArray(data.payments)) state.payments = data.payments;
+            if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+            if (Array.isArray(data.team)) {
+                state.team = data.team.map(m => ({
+                    ...m,
+                    roles: Array.isArray(m.roles) && m.roles.length ? m.roles : [m.role || 'عضو فريق'],
+                    pct: Number(m.pct ?? m.percentage ?? 0)
+                }));
+            }
+            if (Array.isArray(data.replyTemplates)) state.replyTemplates = data.replyTemplates;
+            if (Array.isArray(data.replies) && !data.replyTemplates) state.replyTemplates = data.replies;
+            if (Array.isArray(data.portfolio)) state.portfolio = data.portfolio;
+            if (Array.isArray(data.testimonials)) state.testimonials = data.testimonials;
+            if (Array.isArray(data.pricing)) state.pricing = data.pricing;
+        }
+
+        function isOnlySampleDataset(obj) {
+            if (!obj || typeof obj !== 'object') return true;
+            const all = [
+                ...(Array.isArray(obj.clients) ? obj.clients : []),
+                ...(Array.isArray(obj.projects) ? obj.projects : []),
+                ...(Array.isArray(obj.payments) ? obj.payments : []),
+                ...(Array.isArray(obj.tasks) ? obj.tasks : []),
+                ...(Array.isArray(obj.team) ? obj.team : [])
+            ];
+            if (all.length === 0) return true;
+            return all.every(item => item && item.isSample === true);
+        }
+
+        function scanAllBrowserStorage() {
+            const results = [];
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                            const hasAppFields = Array.isArray(parsed.clients) || Array.isArray(parsed.projects) || Array.isArray(parsed.payments) || Array.isArray(parsed.tasks) || Array.isArray(parsed.team);
+                            if (hasAppFields) {
+                                const cCount = Array.isArray(parsed.clients) ? parsed.clients.length : 0;
+                                const pCount = Array.isArray(parsed.projects) ? parsed.projects.length : 0;
+                                const payCount = Array.isArray(parsed.payments) ? parsed.payments.length : 0;
+                                const tCount = Array.isArray(parsed.tasks) ? parsed.tasks.length : 0;
+                                const tmCount = Array.isArray(parsed.team) ? parsed.team.length : 0;
+                                const realCount = [
+                                    ...(parsed.clients || []),
+                                    ...(parsed.projects || []),
+                                    ...(parsed.payments || []),
+                                    ...(parsed.tasks || []),
+                                    ...(parsed.team || [])
+                                ].filter(x => x && !x.isSample).length;
+
+                                results.push({
+                                    key,
+                                    isCurrent: key === LOCAL_STORAGE_KEY,
+                                    cCount, pCount, payCount, tCount, tmCount,
+                                    realCount,
+                                    onlySample: isOnlySampleDataset(parsed),
+                                    data: parsed,
+                                    raw
+                                });
+                            }
+                        }
+                    } catch (e) {}
+                }
+            } catch (err) {
+                console.warn('Scan error:', err);
+            }
+            // Sort: real user data first, non-current keys first
+            results.sort((a, b) => (b.realCount - a.realCount) || (a.isCurrent ? 1 : -1));
+            return results;
+        }
+
+        function openRecoveryModal() {
+            const found = scanAllBrowserStorage();
+            const box = document.getElementById('recoveryKeysList');
+            if (!found.length) {
+                box.innerHTML = `
+                    <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                        <i class="fa-regular fa-folder-open text-2xl text-slate-400"></i>
+                        <p class="text-xs font-bold text-slate-700">لم يتم العثور على مفاتيح بيانات أخرى في هذا المتصفح.</p>
+                        <p class="text-[11px] text-slate-500">تأكد أنك تفتح الموقع من نفس المتصفح ونفس الرابط الذي كنت تستخدمه سابقًا، أو استورد ملف نسخة احتياطية (JSON) بالأسفل.</p>
+                    </div>`;
+            } else {
+                box.innerHTML = found.map((item, idx) => `
+                    <div class="p-3.5 rounded-xl border ${!item.onlySample && !item.isCurrent ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-white'} space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span dir="ltr" class="font-mono text-xs font-extrabold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">${escapeHTML(item.key)}</span>
+                                ${item.isCurrent ? '<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">المفتاح الحالي</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">نسخة سابقة محفوظة</span>'}
+                                ${!item.onlySample ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">تحتوي بيانات فعلية (' + item.realCount + ')</span>' : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">تجريبية</span>'}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5 text-center text-[11px] bg-white/80 p-2 rounded-lg border border-slate-100">
+                            <div><span class="text-slate-400 block">العملاء</span><strong>${item.cCount}</strong></div>
+                            <div><span class="text-slate-400 block">المشاريع</span><strong>${item.pCount}</strong></div>
+                            <div><span class="text-slate-400 block">الدفعات</span><strong>${item.payCount}</strong></div>
+                            <div><span class="text-slate-400 block">المهام</span><strong>${item.tCount}</strong></div>
+                            <div><span class="text-slate-400 block">الفريق</span><strong>${item.tmCount}</strong></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="restoreFromStorageKey(${idx})" class="flex-1 py-2 rounded-lg brand-btn text-xs font-bold transition">
+                                <i class="fa-solid fa-rotate-left ml-1"></i>استعادة هذه البيانات الآن
+                            </button>
+                            <button onclick="downloadRawStorageKey(${idx})" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="تنزيل نسخة أمان">
+                                <i class="fa-solid fa-download"></i>
+                            </button>
+                        </div>
+                    </div>`).join('');
+            }
+            openModal('recoveryModal');
+        }
+
+        function restoreFromStorageKey(idx) {
+            const found = scanAllBrowserStorage();
+            const target = found[idx];
+            if (!target) return;
+            openConfirm('تأكيد استعادة البيانات', `سيتم استعادة البيانات من (${target.key}) وتفعيلها فورًا داخل التطبيق. هل تريد المتابعة؟`, () => {
+                normalizeImportedData(target.data);
+                saveState();
+                renderAll();
+                closeModal('recoveryModal');
+                showToast('تمت استعادة بياناتك القديمة بنجاح!');
+            });
+        }
+
+        function downloadRawStorageKey(idx) {
+            const found = scanAllBrowserStorage();
+            const target = found[idx];
+            if (!target) return;
+            const blob = new Blob([target.raw], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `recovery-${target.key}-${getRelativeDateStr(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تنزيل نسخة أمان من هذا المفتاح');
+        }
+
         function saveState() {
             try {
                 const payload = {
@@ -1375,34 +1591,35 @@
 
         function loadState() {
             const defs = buildDefaults();
+            let loadedCurrent = null;
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (raw) {
-                    const saved = JSON.parse(raw);
-                    state.currency = saved.currency || 'ج.م';
-                    state.logo = saved.logo || '';
-                    state.brandPrimary = saved.brandPrimary || '#0f766e';
-                    state.brandSecondary = saved.brandSecondary || '#059669';
-                    state.adminPin = saved.adminPin || '1234';
-                    state.centerWhatsapp = saved.centerWhatsapp || defs.centerWhatsapp || '201012345678';
-                    state.centerTagline = saved.centerTagline || state.centerTagline;
-                    state.centerHours = saved.centerHours || state.centerHours;
-                    state.heroBadge = saved.heroBadge !== undefined ? saved.heroBadge : state.heroBadge;
-                    state.heroTitle = saved.heroTitle || state.heroTitle;
-                    state.heroSub = saved.heroSub !== undefined ? saved.heroSub : state.heroSub;
-                    state.contactSub = saved.contactSub !== undefined ? saved.contactSub : state.contactSub;
-                    state.clients = Array.isArray(saved.clients) ? saved.clients : defs.clients;
-                    state.projects = Array.isArray(saved.projects) ? saved.projects : defs.projects;
-                    state.payments = Array.isArray(saved.payments) ? saved.payments : defs.payments;
-                    state.tasks = Array.isArray(saved.tasks) ? saved.tasks : defs.tasks;
-                    state.team = Array.isArray(saved.team) ? saved.team : defs.team;
-                    state.replyTemplates = Array.isArray(saved.replyTemplates) ? saved.replyTemplates : defs.replyTemplates;
-                    state.portfolio = Array.isArray(saved.portfolio) ? saved.portfolio : defs.portfolio;
-                    state.testimonials = Array.isArray(saved.testimonials) ? saved.testimonials : defs.testimonials;
-                    state.pricing = Array.isArray(saved.pricing) ? saved.pricing : defs.pricing;
-                    return;
-                }
+                if (raw) loadedCurrent = JSON.parse(raw);
             } catch (e) {}
+
+            // Auto-detect older keys if current key is missing or only has sample data
+            const allKeys = scanAllBrowserStorage();
+            const legacyReal = allKeys.find(x => !x.isCurrent && !x.onlySample && x.realCount > 0);
+
+            if ((!loadedCurrent || isOnlySampleDataset(loadedCurrent)) && legacyReal) {
+                Object.assign(state, defs);
+                normalizeImportedData(legacyReal.data);
+                saveState();
+                setTimeout(() => showToast(`تم العثور على بياناتك القديمة (${legacyReal.realCount} سجل) واستعادتها تلقائيًا!`), 600);
+                return;
+            }
+
+            if (loadedCurrent) {
+                Object.assign(state, defs);
+                normalizeImportedData(loadedCurrent);
+                // Show banner in admin if another legacy key with real data exists
+                if (legacyReal) {
+                    const banner = document.getElementById('recoveryAlertBanner');
+                    if (banner) banner.classList.remove('hidden');
+                }
+                return;
+            }
+
             Object.assign(state, defs);
             saveState();
         }
@@ -1442,7 +1659,7 @@
             toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-white text-xs sm:text-sm font-bold modal-animate ${bg}`;
             toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
-            setTimeout(() => { toast.classList.add('opacity-0', 'transition-opacity'); setTimeout(() => toast.remove(), 300); }, 2800);
+            setTimeout(() => { toast.classList.add('opacity-0', 'transition-opacity'); setTimeout(() => toast.remove(), 300); }, 3200);
         }
 
         function openConfirm(title, msg, onConfirm) {
@@ -1556,7 +1773,6 @@
             if (pPick) pPick.value = p;
             if (sPick) sPick.value = s;
 
-            // Update favicon & theme-color
             let link = document.querySelector("link[rel~='icon']");
             if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
             link.href = state.logo || ('data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${p}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="32" font-family="Cairo,sans-serif" font-weight="bold">ف</text></svg>`));
@@ -1671,7 +1887,6 @@
             document.getElementById('portalDisplayWhatsapp').textContent = '+' + cleanPhone(state.centerWhatsapp);
             document.getElementById('portalDisplayHours').textContent = state.centerHours;
 
-            // Portfolio
             const pList = document.getElementById('portalPortfolioList');
             pList.innerHTML = state.portfolio.length ? state.portfolio.map(item => `
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-3">
@@ -1685,7 +1900,6 @@
                     </button>
                 </div>`).join('') : `<p class="col-span-full text-center text-slate-400 text-sm py-8">لا توجد نماذج أعمال مضافة بعد.</p>`;
 
-            // Testimonials
             const tList = document.getElementById('portalTestimonialsList');
             tList.innerHTML = state.testimonials.length ? state.testimonials.map(t => `
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-3">
@@ -1702,7 +1916,6 @@
                     </div>
                 </div>`).join('') : `<p class="col-span-full text-center text-slate-400 text-sm py-8">لا توجد تزكيات مضافة بعد.</p>`;
 
-            // Pricing
             const prList = document.getElementById('portalPricingList');
             prList.innerHTML = state.pricing.length ? state.pricing.map(pr => `
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
@@ -1849,7 +2062,6 @@
             const hasSample = [...state.clients, ...state.projects, ...state.payments, ...state.tasks, ...state.team].some(x => x.isSample);
             document.getElementById('sampleDataBanner').classList.toggle('hidden', !hasSample);
 
-            // Populate dropdowns
             const teamOpts = state.team.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join('');
             const ptf = document.getElementById('projectTeamFilter');
             const curPTF = ptf.value;
@@ -1861,7 +2073,6 @@
             const qtp = document.getElementById('quickTaskProject');
             qtp.innerHTML = '<option value="">مشروع (اختياري)</option>' + state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)}</option>`).join('');
 
-            // Badges
             const actCount = state.projects.filter(p => p.status !== 'تم التسليم').length;
             const tskCount = state.tasks.filter(t => !t.completed).length;
             const bp = document.getElementById('badgeProjectsDesktop');
@@ -2053,7 +2264,6 @@
                 const old = getProjectById(id);
                 const idx = state.projects.findIndex(x => x.id === id);
                 state.projects[idx] = item;
-                // Sync difference to payments automatically if paid increased
                 if (old && paidVal > (Number(old.paid) || 0)) {
                     state.payments.push({ id: 'pay_' + Date.now(), projectId: item.id, amount: paidVal - (Number(old.paid) || 0), method: 'تحويل بنكي', date: getRelativeDateStr(0), notes: 'تحديث دفعة من المشروع', isSample: false });
                 }
@@ -2234,7 +2444,6 @@
             document.getElementById('finTotalRemaining').textContent = formatMoney(Math.max(0, rev - col));
             document.getElementById('finTotalRevenue').textContent = formatMoney(rev);
 
-            // Ledger
             const q = (document.getElementById('paymentSearch').value || '').trim().toLowerCase();
             const mth = document.getElementById('paymentMethodFilter').value;
             const list = state.payments.filter(pay => {
@@ -2260,7 +2469,6 @@
                     </div>`;
             }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة</p>`;
 
-            // Project Accounts & PDF Invoices
             document.getElementById('projectInvoicesList').innerHTML = state.projects.map(p => {
                 const c = getClientById(p.clientId);
                 const curr = p.currency || state.currency;
@@ -2355,7 +2563,7 @@
         function renderMonthlyReport() {
             const picker = document.getElementById('monthlyReportPicker');
             if (!picker.value) picker.value = new Date().toISOString().slice(0, 7);
-            const month = picker.value; // YYYY-MM
+            const month = picker.value;
             const monthPays = state.payments.filter(pay => (pay.date || '').startsWith(month));
             const totalCollected = monthPays.reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
@@ -2633,10 +2841,8 @@
             r.onload = (ev) => {
                 try {
                     const data = JSON.parse(ev.target.result);
-                    ['currency','logo','brandPrimary','brandSecondary','adminPin','centerWhatsapp','centerTagline','centerHours','heroBadge','heroTitle','heroSub','contactSub','clients','projects','payments','tasks','team','replyTemplates','portfolio','testimonials','pricing'].forEach(k => {
-                        if (data[k] !== undefined) state[k] = data[k];
-                    });
-                    saveState(); renderAll(); closeModal('settingsModal'); showToast('تم استيراد النسخة بنجاح');
+                    normalizeImportedData(data);
+                    saveState(); renderAll(); closeModal('settingsModal'); closeModal('recoveryModal'); showToast('تم استيراد النسخة بنجاح');
                 } catch { showToast('ملف غير صالح', 'error'); }
             };
             r.readAsText(f); e.target.value = '';
