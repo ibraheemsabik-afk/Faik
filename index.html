@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>فائق لإدارة الأعمال | نظام إدارة العملاء والمشاريع والفريق</title>
+    <title>إدارة أعمال فائق | نظام إدارة العملاء والمشاريع والفريق</title>
     <meta name="theme-color" content="#0f766e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -99,7 +99,7 @@
         <div class="app-logo-box w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-600 flex items-center justify-center text-white text-2xl shadow-lg mb-4 animate-pulse overflow-hidden">
             <i class="fa-solid fa-briefcase"></i>
         </div>
-        <h2 class="text-xl font-bold text-slate-800">فائق لإدارة الأعمال</h2>
+        <h2 class="text-xl font-bold text-slate-800">إدارة أعمال فائق</h2>
         <p class="text-sm text-slate-500 mt-1">جارٍ تحميل بيانات مكتبك...</p>
     </div>
 
@@ -114,7 +114,7 @@
                         <i class="fa-solid fa-feather-pointed"></i>
                     </div>
                     <div class="sidebar-label truncate">
-                        <h1 class="font-extrabold text-base leading-tight text-white">فائق لإدارة الأعمال</h1>
+                        <h1 class="font-extrabold text-base leading-tight text-white">إدارة أعمال فائق</h1>
                         <p class="text-[11px] text-teal-300 truncate">العملاء • المشاريع • الفريق</p>
                     </div>
                 </div>
@@ -345,10 +345,16 @@
                             <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                             <input id="clientSearch" type="text" oninput="renderClients()" placeholder="ابحث باسم العميل، رقم الواتساب، أو الجامعة..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none text-sm">
                         </div>
-                        <button onclick="openClientModal()" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition shrink-0">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>عميل جديد</span>
-                        </button>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="openClientRepliesModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition">
+                                <i class="fa-solid fa-comments"></i>
+                                <span>ردود على العملاء</span>
+                            </button>
+                            <button onclick="openClientModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>عميل جديد</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="clientsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -404,6 +410,7 @@
                             <button onclick="setPaymentSubTab('ledger')" data-pay-subtab="ledger" class="pay-subtab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">سجل الدفعات والفواتير</button>
                             <button onclick="setPaymentSubTab('projects')" data-pay-subtab="projects" class="pay-subtab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">حسابات المشاريع</button>
                             <button onclick="setPaymentSubTab('monthly')" data-pay-subtab="monthly" class="pay-subtab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">السجل الشهري</button>
+                            <button onclick="setPaymentSubTab('calculator')" data-pay-subtab="calculator" class="pay-subtab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition"><i class="fa-solid fa-calculator ml-1"></i>حاسبة الأسعار</button>
                         </div>
                         <button onclick="openPaymentModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm transition shrink-0">
                             <i class="fa-solid fa-plus"></i>
@@ -501,6 +508,73 @@
                                     </h4>
                                 </div>
                                 <div id="monthlyServiceBreakdown" class="divide-y divide-slate-100 p-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-view D: Price Calculator -->
+                    <div id="paySubView-calculator" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 max-w-2xl mx-auto space-y-5">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-calculator"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-800 text-base">حاسبة الأسعار</h3>
+                                        <p class="text-xs text-slate-500">احسب التكلفة الإجمالية للخدمة بسرعة ودقة</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="resetPriceCalculator()" class="text-xs font-bold text-slate-500 hover:text-teal-700 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+                                    <i class="fa-solid fa-rotate-right ml-1"></i>
+                                    <span>إعادة تعيين</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">نوع الخدمة</label>
+                                    <select id="calcServiceType" onchange="calculateServicePrice()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 outline-none text-sm bg-white font-semibold">
+                                        <option value="تدقيق">تدقيق</option>
+                                        <option value="تنسيق">تنسيق</option>
+                                        <option value="فهرسة">فهرسة</option>
+                                        <option value="تخريج أحاديث">تخريج أحاديث</option>
+                                        <option value="صف كتب">صف كتب</option>
+                                        <option value="رومنة مراجع">رومنة مراجع</option>
+                                        <option value="أخرى">أخرى</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">العملة</label>
+                                    <select id="calcCurrency" onchange="calculateServicePrice()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 outline-none text-sm bg-white font-bold text-teal-700">
+                                        <option value="ج.م">ج.م (جنيه)</option>
+                                        <option value="ر.س">ر.س (ريال)</option>
+                                        <option value="$">$ (دولار)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">سعر الصفحة</label>
+                                    <input id="calcPagePrice" type="number" min="0" step="any" oninput="calculateServicePrice()" placeholder="مثال: 15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 outline-none text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">عدد الصفحات</label>
+                                    <input id="calcPageCount" type="number" min="0" step="any" oninput="calculateServicePrice()" placeholder="مثال: 150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 outline-none text-sm font-bold">
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-teal-700 to-emerald-700 text-white p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs text-teal-100 font-semibold mb-1">السعر الإجمالي</p>
+                                    <div id="calcTotalPrice" class="text-3xl font-extrabold">0 ج.م</div>
+                                    <p id="calcSummaryLine" class="text-[11px] text-teal-100 mt-1">اختر نوع الخدمة وأدخل سعر الصفحة وعدد الصفحات</p>
+                                </div>
+                                <button type="button" onclick="copyPriceQuote()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs transition shrink-0">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>نسخ التسعيرة للعميل</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -995,6 +1069,60 @@
         </div>
     </div>
 
+    <!-- 9. Client Replies & Custom Templates Modal -->
+    <div id="clientRepliesModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col modal-animate">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-teal-700 text-lg"></i>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-800 leading-tight">ردود على العملاء</h3>
+                        <p class="text-[11px] text-slate-500">اكتب قوالب الردود الخاصة بك وانسخها أو أرسلها مباشرة عبر واتساب</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('clientRepliesModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-5 overflow-y-auto">
+                <!-- Target Client Selector (Optional for direct WhatsApp send) -->
+                <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label class="text-xs font-bold text-emerald-800 shrink-0 flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                        <span>إرسال مباشر إلى عميل:</span>
+                    </label>
+                    <select id="replyTargetClientId" class="flex-1 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-600">
+                        <option value="">-- اختياري: اختر عميلًا أو أرسل لأي رقم --</option>
+                    </select>
+                </div>
+
+                <!-- Add / Edit Template Form -->
+                <form id="replyTemplateForm" onsubmit="handleReplyTemplateSubmit(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <input type="hidden" id="replyTemplateId">
+                    <div class="flex items-center justify-between">
+                        <h4 id="replyFormHeading" class="text-xs font-extrabold text-slate-700">إضافة قالب رد جديد</h4>
+                        <button id="cancelReplyEditBtn" type="button" onclick="cancelReplyTemplateEdit()" class="hidden text-xs font-bold text-slate-500 hover:text-red-600">إلغاء التعديل</button>
+                    </div>
+                    <input id="replyTemplateTitle" type="text" required placeholder="عنوان القالب (مثال: ترحيب بالعميل، تسعير خدمة، تسليم العمل...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm">
+                    <textarea id="replyTemplateBody" rows="3" required placeholder="اكتب نص الرد الذي تريد حفظه هنا..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-600 outline-none text-sm"></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            <i class="fa-solid fa-floppy-disk ml-1"></i>
+                            <span id="replySubmitBtnText">حفظ القالب</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Saved Templates List -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-extrabold text-slate-500">قوالب الردود المحفوظة</h4>
+                    <div id="replyTemplatesList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-6 sm:right-auto z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1040,7 +1168,8 @@
             projects: [],
             payments: [],
             tasks: [],
-            team: []
+            team: [],
+            replyTemplates: []
         };
 
         const loadedFlags = {
@@ -1049,6 +1178,7 @@
             payments: false,
             tasks: false,
             team: false,
+            replyTemplates: false,
             settings: false
         };
 
@@ -1097,7 +1227,8 @@
                     projects: state.projects,
                     payments: state.payments,
                     tasks: state.tasks,
-                    team: state.team
+                    team: state.team,
+                    replyTemplates: state.replyTemplates
                 };
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
             } catch (err) {
@@ -1118,6 +1249,7 @@
                 state.payments = Array.isArray(saved.payments) ? saved.payments : [];
                 state.tasks = Array.isArray(saved.tasks) ? saved.tasks : [];
                 state.team = Array.isArray(saved.team) ? saved.team.map(normalizeTeamMember) : [];
+                state.replyTemplates = Array.isArray(saved.replyTemplates) ? saved.replyTemplates : [];
                 return true;
             } catch (err) {
                 console.warn("Unable to load localStorage:", err);
@@ -1224,6 +1356,13 @@
                 checkInitialLoadAndSeed();
                 renderAll();
             }, onErr);
+
+            onSnapshot(userCol('replyTemplates'), (snap) => {
+                state.replyTemplates = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                loadedFlags.replyTemplates = true;
+                checkInitialLoadAndSeed();
+                renderAll();
+            }, onErr);
         }
 
         async function checkInitialLoadAndSeed() {
@@ -1313,6 +1452,10 @@
                     { id: 'tk_2', text: 'متابعة استلام الدفعة الثانية من دار البيان', projectId: 'pr_3', priority: 'متوسط', assignee: '', metricType: 'ساعة', metricValue: 1, completed: false, createdAt: Date.now() - 1000, isSample: true },
                     { id: 'tk_3', text: 'مراجعة فهرس كتاب آفاق الفكر المعاصر', projectId: 'pr_3', priority: 'عادي', assignee: 'م. كريم عادل', metricType: 'صفحة', metricValue: 12, completed: false, createdAt: Date.now() - 2000, isSample: true },
                     { id: 'tk_4', text: 'تسليم ملف PDF النهائي لبحث الترقية', projectId: 'pr_4', priority: 'متوسط', assignee: 'أ. طارق محمود', metricType: 'ساعة', metricValue: 2, completed: true, createdAt: Date.now() - 3000, isSample: true }
+                ],
+                replyTemplates: [
+                    { id: 'rt_1', title: 'ترحيب واستلام ملف', body: 'وعليكم السلام ورحمة الله وبركاته، أهلاً بحضرتك في إدارة أعمال فائق. تم استلام الملف بنجاح وسنوافيكم بالتسعيرة وموعد التسليم خلال وقت قصير.', isSample: true },
+                    { id: 'rt_2', title: 'تسليم العمل النهائي', body: 'السلام عليكم، تم بحمد الله الانتهاء من العمل ومراجعته بالكامل. نرجو الاطلاع وإفادتنا بأي ملاحظات، ونسعد دائمًا بخدمتكم.', isSample: true }
                 ]
             };
         }
@@ -1327,6 +1470,7 @@
                 for (const item of sample.projects) await setDoc(userDoc('projects', item.id), item);
                 for (const item of sample.payments) await setDoc(userDoc('payments', item.id), item);
                 for (const item of sample.tasks) await setDoc(userDoc('tasks', item.id), item);
+                for (const item of sample.replyTemplates) await setDoc(userDoc('replyTemplates', item.id), item);
             } catch (err) {
                 console.error("Error seeding sample data:", err);
             }
@@ -1339,6 +1483,7 @@
             state.projects = sample.projects;
             state.payments = sample.payments;
             state.tasks = sample.tasks;
+            state.replyTemplates = sample.replyTemplates;
             state.seeded = true;
             saveToLocalStorage();
         }
@@ -1579,7 +1724,7 @@
         // 7. MASTER RENDER FUNCTION
         // ==========================================
         function renderAll() {
-            const hasSample = [...state.clients, ...state.projects, ...state.payments, ...state.tasks, ...state.team].some(x => x.isSample);
+            const hasSample = [...state.clients, ...state.projects, ...state.payments, ...state.tasks, ...state.team, ...state.replyTemplates].some(x => x.isSample);
             document.getElementById('sampleDataBanner').classList.toggle('hidden', !hasSample);
 
             renderAppLogo();
@@ -1604,6 +1749,7 @@
             renderPayments();
             renderMonthlyReport();
             renderTasks();
+            renderReplyTemplates();
             renderSettingsModalContent();
         }
 
@@ -2205,100 +2351,144 @@
                             <button onclick="openWhatsApp('${escapeHTML(m.whatsapp || '')}', 'السلام عليكم ${escapeHTML(m.name)}')" ${!m.whatsapp ? 'disabled' : ''} class="py-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
                                 m.whatsapp ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             }">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="openWhatsApp('${escapeHTML(c.phone)}', 'السلام عليكم ${escapeHTML(c.name)}')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
                                 <i class="fa-brands fa-whatsapp text-sm"></i>
                                 <span>واتساب</span>
                             </button>
-                            <button onclick="openTelegram('${escapeHTML(m.telegram || '')}')" ${!m.telegram ? 'disabled' : ''} class="py-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
-                                m.telegram ? 'bg-sky-500 hover:bg-sky-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                            }">
-                                <i class="fa-brands fa-telegram text-sm"></i>
-                                <span>تليجرام</span>
+                            <button onclick="openClientRepliesModal('${c.id}')" class="py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i class="fa-solid fa-comments text-xs"></i>
+                                <span>ردود جاهزة</span>
                             </button>
                         </div>
                     </div>`;
             }).join('');
         };
-
-        function renderTeamRoleCheckboxes(selectedRoles = []) {
-            const container = document.getElementById('teamRolesContainer');
-            const customRoles = selectedRoles.filter(r => !AVAILABLE_SERVICES.includes(r));
-            container.innerHTML = AVAILABLE_SERVICES.map(role => {
-                const checked = selectedRoles.includes(role);
-                return `
-                    <label class="cursor-pointer select-none inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${
-                        checked ? 'bg-teal-700 text-white border-teal-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
-                    }">
-                        <input type="checkbox" name="teamRoleCheckbox" value="${escapeHTML(role)}" ${checked ? 'checked' : ''} onchange="toggleCheckboxChipStyle(this)" class="hidden">
-                        <i class="fa-solid ${checked ? 'fa-check' : 'fa-plus'} text-[10px]"></i>
-                        <span>${escapeHTML(role)}</span>
-                    </label>`;
-            }).join('');
-            document.getElementById('teamCustomRole').value = customRoles.join('، ');
-        }
-
-        window.openTeamMemberModal = function(memberId = null) {
-            if (memberId) {
-                const m = state.team.find(x => x.id === memberId);
-                if (!m) return;
-                document.getElementById('teamMemberModalTitle').textContent = 'تعديل بيانات عضو الفريق';
-                document.getElementById('teamMemberId').value = m.id;
-                document.getElementById('teamMemberName').value = m.name || '';
-                document.getElementById('teamMemberShare').value = m.sharePercent ?? 50;
-                document.getElementById('teamMemberWhatsapp').value = m.whatsapp || '';
-                document.getElementById('teamMemberTelegram').value = m.telegram || '';
-                renderTeamRoleCheckboxes(m.roles || (m.role ? [m.role] : []));
-            } else {
-                document.getElementById('teamMemberModalTitle').textContent = 'إضافة عضو فريق جديد';
-                document.getElementById('teamMemberForm').reset();
-                document.getElementById('teamMemberId').value = '';
-                document.getElementById('teamMemberShare').value = 50;
-                renderTeamRoleCheckboxes(['تدقيق لغوي']);
-            }
-            openModal('teamMemberModal');
+        window.confirmDeleteClient = function(clientId) {
+            openConfirm('حذف العميل', 'هل أنت متأكد من حذف هذا العميل من الدليل؟', async () => {
+                await deleteRecord('clients', clientId);
+                showToast('تم حذف العميل');
+            });
         };
 
-        window.handleTeamMemberSubmit = async function(e) {
-            e.preventDefault();
-            const id = document.getElementById('teamMemberId').value || null;
-            const name = document.getElementById('teamMemberName').value.trim();
-            const sharePercent = Math.min(100, Math.max(0, Number(document.getElementById('teamMemberShare').value) || 0));
-            const whatsapp = document.getElementById('teamMemberWhatsapp').value.trim();
-            const telegram = document.getElementById('teamMemberTelegram').value.trim();
+        // ==========================================
+        // 10.5. CLIENT REPLIES TEMPLATES
+        // ==========================================
+        window.openClientRepliesModal = function(preselectedClientId = null) {
+            const sel = document.getElementById('replyTargetClientId');
+            if (sel) {
+                sel.innerHTML = '<option value="">-- اختياري: اختر عميلًا أو أرسل لأي رقم --</option>' +
+                    state.clients.map(c => `<option value="${c.id}">${escapeHTML(c.name)} (${escapeHTML(c.phone || '')})</option>`).join('');
+                sel.value = preselectedClientId || '';
+            }
+            cancelReplyTemplateEdit();
+            renderReplyTemplates();
+            openModal('clientRepliesModal');
+        };
 
-            const checkedRoles = [...document.querySelectorAll('input[name="teamRoleCheckbox"]:checked')].map(cb => cb.value);
-            const customRaw = document.getElementById('teamCustomRole').value.trim();
-            const customRoles = customRaw ? customRaw.split(/[،,]/).map(s => s.trim()).filter(Boolean) : [];
-            const roles = [...new Set([...checkedRoles, ...customRoles])];
+        window.renderReplyTemplates = function() {
+            const container = document.getElementById('replyTemplatesList');
+            if (!container) return;
 
-            if (roles.length === 0) {
-                showToast('يرجى اختيار مهنة أو مسمى واحد على الأقل', 'error');
+            if (!state.replyTemplates || state.replyTemplates.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center rounded-xl border border-dashed border-slate-300 text-slate-400">
+                        <i class="fa-regular fa-comment-dots text-2xl mb-1.5"></i>
+                        <p class="text-xs font-semibold">لا توجد قوالب ردود محفوظة بعد. اكتب أول قالب بالأعلى واحفظه!</p>
+                    </div>`;
                 return;
             }
 
-            const oldMember = id ? state.team.find(x => x.id === id) : null;
-            const data = {
-                name,
-                roles,
-                role: roles.join('، '),
-                sharePercent,
-                whatsapp,
-                telegram,
-                isSample: false
-            };
+            container.innerHTML = state.replyTemplates.map(t => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 transition space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <h5 class="font-extrabold text-slate-800 text-sm">${escapeHTML(t.title)}</h5>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="editReplyTemplate('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-slate-100 transition" title="تعديل">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button type="button" onclick="confirmDeleteReplyTemplate('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="حذف">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed bg-slate-50 p-2.5 rounded-lg">${escapeHTML(t.body)}</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="copyReplyTemplate('${t.id}')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>نسخ الرد</span>
+                        </button>
+                        <button type="button" onclick="sendReplyTemplateWhatsApp('${t.id}')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <span>إرسال واتساب</span>
+                        </button>
+                    </div>
+                </div>`).join('');
+        };
+
+        window.handleReplyTemplateSubmit = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('replyTemplateId').value || null;
+            const title = document.getElementById('replyTemplateTitle').value.trim();
+            const body = document.getElementById('replyTemplateBody').value.trim();
+            if (!title || !body) return;
 
             try {
-                await saveRecord('team', id, data);
-                if (oldMember && oldMember.name !== name) {
-                    const linked = state.projects.filter(p => p.teamMember === oldMember.name);
-                    for (const p of linked) {
-                        await saveRecord('projects', p.id, { ...p, teamMember: name });
-                    }
-                }
-                closeModal('teamMemberModal');
-                showToast(id ? 'تم تحديث بيانات عضو الفريق' : 'تمت إضافة عضو الفريق بنجاح');
+                await saveRecord('replyTemplates', id, { title, body, isSample: false });
+                cancelReplyTemplateEdit();
+                showToast(id ? 'تم تحديث قالب الرد' : 'تم حفظ قالب الرد بنجاح');
             } catch (err) {
-                console.error(err);
-                showToast('حدث خطأ أثناء حفظ بيانات العضو', 'error');
+                showToast('حدث خطأ أثناء حفظ القالب', 'error');
+            }
+        };
+
+        window.editReplyTemplate = function(id) {
+            const t = state.replyTemplates.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('replyTemplateId').value = t.id;
+            document.getElementById('replyTemplateTitle').value = t.title || '';
+            document.getElementById('replyTemplateBody').value = t.body || '';
+            document.getElementById('replyFormHeading').textContent = 'تعديل قالب الرد';
+            document.getElementById('replySubmitBtnText').textContent = 'حفظ التعديلات';
+            document.getElementById('cancelReplyEditBtn').classList.remove('hidden');
+            document.getElementById('replyTemplateTitle').focus();
+        };
+
+        window.cancelReplyTemplateEdit = function() {
+            const form = document.getElementById('replyTemplateForm');
+            if (form) form.reset();
+            const idEl = document.getElementById('replyTemplateId');
+            if (idEl) idEl.value = '';
+            const heading = document.getElementById('replyFormHeading');
+            if (heading) heading.textContent = 'إضافة قالب رد جديد';
+            const btnText = document.getElementById('replySubmitBtnText');
+            if (btnText) btnText.textContent = 'حفظ القالب';
+            const cancelBtn = document.getElementById('cancelReplyEditBtn');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+        };
+
+        window.confirmDeleteReplyTemplate = function(id) {
+            openConfirm('حذف قالب الرد', 'هل أنت متأكد من حذف هذا القالب؟', async () => {
+                await deleteRecord('replyTemplates', id);
+                showToast('تم حذف قالب الرد', 'info');
+            });
+        };
+
+        window.copyReplyTemplate = function(id) {
+            const t = state.replyTemplates.find(x => x.id === id);
+            if (!t) return;
+            copyText(t.body, 'تم نسخ نص الرد');
+        };
+
+        window.sendReplyTemplateWhatsApp = function(id) {
+            const t = state.replyTemplates.find(x => x.id === id);
+            if (!t) return;
+            const clientId = document.getElementById('replyTargetClientId')?.value;
+            const client = clientId ? getClientById(clientId) : null;
+            if (client && client.phone) {
+                openWhatsApp(client.phone, t.body);
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(t.body)}`, '_blank');
             }
         };
 
@@ -2314,7 +2504,7 @@
         // ==========================================
         window.setPaymentSubTab = function(subTab) {
             state.paymentSubTab = subTab;
-            ['ledger', 'projects', 'monthly'].forEach(t => {
+            ['ledger', 'projects', 'monthly', 'calculator'].forEach(t => {
                 const el = document.getElementById(`paySubView-${t}`);
                 if (el) el.classList.toggle('hidden', t !== subTab);
             });
@@ -2325,6 +2515,58 @@
                 }`;
             });
             if (subTab === 'monthly') renderMonthlyReport();
+            if (subTab === 'calculator') {
+                const currSel = document.getElementById('calcCurrency');
+                if (currSel && !currSel.dataset.touched) {
+                    currSel.value = state.currency;
+                }
+                calculateServicePrice();
+            }
+        };
+
+        window.calculateServicePrice = function() {
+            const service = document.getElementById('calcServiceType')?.value || 'تدقيق';
+            const currSel = document.getElementById('calcCurrency');
+            const curr = currSel?.value || state.currency;
+            if (currSel) currSel.dataset.touched = '1';
+            const pagePrice = Number(document.getElementById('calcPagePrice')?.value) || 0;
+            const pageCount = Number(document.getElementById('calcPageCount')?.value) || 0;
+            const total = Math.max(0, pagePrice * pageCount);
+
+            const totalEl = document.getElementById('calcTotalPrice');
+            const summaryEl = document.getElementById('calcSummaryLine');
+            if (totalEl) totalEl.textContent = formatMoney(total, curr);
+            if (summaryEl) {
+                summaryEl.textContent = (pagePrice > 0 && pageCount > 0)
+                    ? `خدمة: ${service} • ${pageCount.toLocaleString('en-US')} صفحة × ${formatMoney(pagePrice, curr)}`
+                    : 'اختر نوع الخدمة وأدخل سعر الصفحة وعدد الصفحات';
+            }
+        };
+
+        window.resetPriceCalculator = function() {
+            document.getElementById('calcServiceType').value = 'تدقيق';
+            document.getElementById('calcPagePrice').value = '';
+            document.getElementById('calcPageCount').value = '';
+            const currSel = document.getElementById('calcCurrency');
+            if (currSel) {
+                currSel.value = state.currency;
+                delete currSel.dataset.touched;
+            }
+            calculateServicePrice();
+        };
+
+        window.copyPriceQuote = function() {
+            const service = document.getElementById('calcServiceType')?.value || 'تدقيق';
+            const curr = document.getElementById('calcCurrency')?.value || state.currency;
+            const pagePrice = Number(document.getElementById('calcPagePrice')?.value) || 0;
+            const pageCount = Number(document.getElementById('calcPageCount')?.value) || 0;
+            if (pagePrice <= 0 || pageCount <= 0) {
+                showToast('أدخل سعر الصفحة وعدد الصفحات أولًا', 'error');
+                return;
+            }
+            const total = pagePrice * pageCount;
+            const text = `تسعيرة من إدارة أعمال فائق:\n- نوع الخدمة: ${service}\n- عدد الصفحات: ${pageCount}\n- سعر الصفحة: ${formatMoney(pagePrice, curr)}\n- السعر الإجمالي: ${formatMoney(total, curr)}`;
+            copyText(text, 'تم نسخ التسعيرة بنجاح');
         };
 
         window.renderPayments = function() {
@@ -2448,7 +2690,7 @@
                         <div class="flex items-center gap-3">
                             ${logoHtml}
                             <div>
-                                <h1 class="text-2xl font-extrabold text-teal-800">فائق لإدارة الأعمال</h1>
+                                <h1 class="text-2xl font-extrabold text-teal-800">إدارة أعمال فائق</h1>
                                 <p class="text-xs text-slate-500 mt-1">فاتورة وسند قبض مالي معتمد</p>
                             </div>
                         </div>
@@ -2505,7 +2747,7 @@
                     ${notes ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600"><strong>ملاحظات:</strong> ${escapeHTML(notes)}</div>` : ''}
 
                     <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400">
-                        <span>شكرًا لتعاملكم مع فائق لإدارة الأعمال</span>
+                        <span>شكرًا لتعاملكم مع إدارة أعمال فائق</span>
                         <span>تم إصدار هذه الفاتورة إلكترونيًا</span>
                     </div>
                 </div>`;
@@ -2682,7 +2924,7 @@
                         <div class="flex items-center gap-3">
                             ${logoHtml}
                             <div>
-                                <h1 class="text-2xl font-extrabold text-teal-800">فائق لإدارة الأعمال — السجل الشهري</h1>
+                                <h1 class="text-2xl font-extrabold text-teal-800">إدارة أعمال فائق — السجل الشهري</h1>
                                 <p class="text-xs text-slate-500 mt-1">${escapeHTML(rangeText)} (${escapeHTML(picker.value)})</p>
                             </div>
                         </div>
@@ -3098,7 +3340,7 @@
 
         window.confirmClearSampleData = function() {
             openConfirm('مسح البيانات التجريبية', 'سيتم حذف جميع السجلات التجريبية فقط مع الإبقاء على أي بيانات قمت بإضافتها بنفسك.', async () => {
-                const cols = ['projects', 'clients', 'payments', 'tasks', 'team'];
+                const cols = ['projects', 'clients', 'payments', 'tasks', 'team', 'replyTemplates'];
                 for (const col of cols) {
                     const samples = state[col].filter(x => x.isSample);
                     for (const item of samples) {
@@ -3111,7 +3353,7 @@
 
         window.exportBackupJSON = function() {
             const payload = {
-                app: 'فائق لإدارة الأعمال',
+                app: 'إدارة أعمال فائق',
                 exportedAt: new Date().toISOString(),
                 currency: state.currency,
                 logo: state.logo || '',
@@ -3119,7 +3361,8 @@
                 clients: state.clients,
                 projects: state.projects,
                 payments: state.payments,
-                tasks: state.tasks
+                tasks: state.tasks,
+                replyTemplates: state.replyTemplates
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -3151,7 +3394,7 @@
                             saveToLocalStorage();
                         }
                     }
-                    for (const col of ['team', 'clients', 'projects', 'payments', 'tasks']) {
+                    for (const col of ['team', 'clients', 'projects', 'payments', 'tasks', 'replyTemplates']) {
                         if (Array.isArray(data[col])) {
                             for (const item of data[col]) {
                                 const { id, ...rest } = item;
