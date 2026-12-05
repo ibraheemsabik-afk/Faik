@@ -168,25 +168,29 @@
             </div>
         </div>
 
-        <!-- Portal 4 Navigation Tabs -->
+        <!-- Portal 5 Navigation Tabs -->
         <div class="bg-white border-b border-slate-200 sticky top-[68px] z-20">
-            <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
-                <div class="grid grid-cols-4 gap-1.5 sm:gap-3">
-                    <button onclick="switchPortalTab('portfolio')" data-portal-tab="portfolio" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition">
+            <div class="max-w-6xl mx-auto px-2 sm:px-6 py-2.5">
+                <div class="grid grid-cols-5 gap-1 sm:gap-2.5">
+                    <button onclick="switchPortalTab('portfolio')" data-portal-tab="portfolio" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-sm font-bold transition">
                         <i class="fa-solid fa-briefcase text-sm sm:text-base"></i>
-                        <span class="text-center">نماذج من أعمالنا</span>
+                        <span class="text-center leading-tight">نماذج من أعمالنا</span>
                     </button>
-                    <button onclick="switchPortalTab('testimonials')" data-portal-tab="testimonials" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition">
+                    <button onclick="switchPortalTab('testimonials')" data-portal-tab="testimonials" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-sm font-bold transition">
                         <i class="fa-solid fa-star text-sm sm:text-base"></i>
-                        <span class="text-center">تزكيات العملاء</span>
+                        <span class="text-center leading-tight">تزكيات العملاء</span>
                     </button>
-                    <button onclick="switchPortalTab('pricing')" data-portal-tab="pricing" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition">
+                    <button onclick="switchPortalTab('ourclients')" data-portal-tab="ourclients" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-sm font-bold transition">
+                        <i class="fa-solid fa-building-columns text-sm sm:text-base"></i>
+                        <span class="text-center leading-tight">من عملائنا</span>
+                    </button>
+                    <button onclick="switchPortalTab('pricing')" data-portal-tab="pricing" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-sm font-bold transition">
                         <i class="fa-solid fa-tags text-sm sm:text-base"></i>
-                        <span class="text-center">الأسعار</span>
+                        <span class="text-center leading-tight">الأسعار</span>
                     </button>
-                    <button onclick="switchPortalTab('contact')" data-portal-tab="contact" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition">
+                    <button onclick="switchPortalTab('contact')" data-portal-tab="contact" class="portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-sm font-bold transition">
                         <i class="fa-brands fa-whatsapp text-sm sm:text-base"></i>
-                        <span class="text-center">تواصل معنا</span>
+                        <span class="text-center leading-tight">تواصل معنا</span>
                     </button>
                 </div>
             </div>
@@ -214,7 +218,16 @@
                 <div id="portalTestimonialsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
 
-            <!-- Tab 3: Pricing -->
+            <!-- Tab 3: Our Clients (Universities & Publishers) -->
+            <section id="portal-ourclients" class="portal-section hidden space-y-5">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">من عملائنا</h3>
+                    <p class="text-xs text-slate-500">الجامعات والمؤسسات العلمية ودور النشر التي تشرفنا بالتعاون معها ومع باحثيها</p>
+                </div>
+                <div id="portalOurClientsList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- Tab 4: Pricing -->
             <section id="portal-pricing" class="portal-section hidden space-y-5">
                 <div>
                     <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">قائمة الأسعار والخدمات</h3>
@@ -223,7 +236,7 @@
                 <div id="portalPricingList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
 
-            <!-- Tab 4: Contact Us -->
+            <!-- Tab 5: Contact Us -->
             <section id="portal-contact" class="portal-section hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                     <!-- Direct WhatsApp Card -->
@@ -308,7 +321,7 @@
     <!-- ==================== 2. ADMIN MANAGEMENT SHELL (LOCKED BY PIN) ==================== -->
     <div id="adminShell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
-        <!-- Desktop Right Sidebar (Carries Brand Identity Colors & Icon) -->
+        <!-- Desktop Right Sidebar -->
         <aside id="desktopSidebar" class="hidden lg:flex flex-col w-64 text-slate-100 fixed top-0 right-0 bottom-0 z-30 transition-all duration-300 shadow-xl">
             <div class="p-4 border-b sidebar-divider flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3 overflow-hidden">
@@ -408,7 +421,7 @@
                 </div>
             </header>
 
-            <!-- Recovery Alert Banner (Shown if older storage keys are detected) -->
+            <!-- Recovery Alert Banner -->
             <div id="recoveryAlertBanner" class="hidden mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 text-emerald-900 font-bold">
                     <i class="fa-solid fa-database text-emerald-600 text-base"></i>
@@ -462,8 +475,8 @@
                                 <span class="text-xs font-semibold text-slate-500">المبالغ المتبقية</span>
                                 <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-coins"></i></div>
                             </div>
-                            <div id="kpiRemainingAmount" class="text-xl sm:text-2xl font-extrabold text-amber-600 truncate">0</div>
-                            <div class="text-[11px] text-slate-500 font-medium mt-1">طرف العملاء</div>
+                            <div id="kpiRemainingAmount" class="space-y-1">0</div>
+                            <div class="text-[11px] text-slate-500 font-medium mt-1">طرف العملاء (حسب العملة)</div>
                         </div>
                         <div onclick="switchTab('tasks')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
                             <div class="flex items-center justify-between mb-2">
@@ -566,27 +579,27 @@
                     <div id="clientsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </section>
 
-                <!-- ========== 4. PAYMENTS VIEW ========== -->
+                <!-- ========== 4. PAYMENTS VIEW (PER-CURRENCY ACCOUNTING) ========== -->
                 <section id="view-payments" class="view-section hidden space-y-4">
-                    <!-- Summary Cards -->
+                    <!-- Summary Cards (Each Currency Separated) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div class="brand-hero-gradient text-white p-4 rounded-2xl shadow-sm">
-                            <div class="flex items-center justify-between text-white/80 text-xs font-semibold mb-1">
-                                <span>إجمالي المحصّل</span><i class="fa-solid fa-circle-check text-base"></i>
+                            <div class="flex items-center justify-between text-white/85 text-xs font-semibold mb-2">
+                                <span>إجمالي المحصّل (حسب العملة)</span><i class="fa-solid fa-circle-check text-base"></i>
                             </div>
-                            <div id="finTotalCollected" class="text-2xl font-extrabold">0</div>
+                            <div id="finTotalCollected" class="space-y-1.5"></div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
-                            <div class="flex items-center justify-between text-amber-700 text-xs font-semibold mb-1">
-                                <span>إجمالي المتبقي</span><i class="fa-solid fa-hourglass-half text-base"></i>
+                            <div class="flex items-center justify-between text-amber-700 text-xs font-semibold mb-2">
+                                <span>إجمالي المتبقي (حسب العملة)</span><i class="fa-solid fa-hourglass-half text-base"></i>
                             </div>
-                            <div id="finTotalRemaining" class="text-2xl font-extrabold text-amber-600">0</div>
+                            <div id="finTotalRemaining" class="space-y-1.5"></div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-                                <span>إجمالي قيمة الأعمال</span><i class="fa-solid fa-chart-line text-base brand-text"></i>
+                            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2">
+                                <span>إجمالي قيمة الأعمال (حسب العملة)</span><i class="fa-solid fa-chart-line text-base brand-text"></i>
                             </div>
-                            <div id="finTotalRevenue" class="text-2xl font-extrabold text-slate-800">0</div>
+                            <div id="finTotalRevenue" class="space-y-1.5"></div>
                         </div>
                     </div>
 
@@ -607,6 +620,12 @@
                     <div id="paySub-ledger" class="pay-sub-section space-y-3">
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input id="paymentSearch" type="text" oninput="renderPayments()" placeholder="ابحث بالمشروع أو العميل أو الملاحظات..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                            <select id="paymentCurrencyFilter" onchange="renderPayments()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none">
+                                <option value="all">كل العملات</option>
+                                <option value="ج.م">ج.م (جنيه)</option>
+                                <option value="ر.س">ر.س (ريال)</option>
+                                <option value="$">$ (دولار)</option>
+                            </select>
                             <select id="paymentMethodFilter" onchange="renderPayments()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none">
                                 <option value="all">كل طرق الدفع</option>
                                 <option value="تحويل بنكي">تحويل بنكي</option>
@@ -772,7 +791,18 @@
 
     <!-- ==================== MODALS ==================== -->
 
-    <!-- Data Recovery Modal (Scans all browser LocalStorage keys) -->
+    <!-- Image Lightbox Modal (For Portfolio & Testimonials images) -->
+    <div id="imageLightboxModal" onclick="closeModal('imageLightboxModal')" class="fixed inset-0 z-[75] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeModal('imageLightboxModal')" class="self-end mb-2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightboxImg" src="" alt="معاينة الصورة" class="max-h-[80vh] max-w-full rounded-2xl shadow-2xl object-contain bg-white">
+            <p id="lightboxCaption" class="text-white text-xs sm:text-sm font-bold mt-3 text-center"></p>
+        </div>
+    </div>
+
+    <!-- Data Recovery Modal -->
     <div id="recoveryModal" class="fixed inset-0 z-[55] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col modal-animate">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -1114,11 +1144,12 @@
                 <button onclick="closeModal('portalManagerModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-4 space-y-4 overflow-y-auto">
-                <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
-                    <button onclick="switchPortalMgrTab('contact')" data-pm-tab="contact" class="pm-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold transition">النصوص والتواصل</button>
-                    <button onclick="switchPortalMgrTab('portfolio')" data-pm-tab="portfolio" class="pm-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold transition">نماذج الأعمال</button>
-                    <button onclick="switchPortalMgrTab('testimonials')" data-pm-tab="testimonials" class="pm-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold transition">التزكيات</button>
-                    <button onclick="switchPortalMgrTab('pricing')" data-pm-tab="pricing" class="pm-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold transition">الأسعار</button>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchPortalMgrTab('contact')" data-pm-tab="contact" class="pm-tab-btn py-2 px-2 rounded-lg text-[11px] font-bold transition">النصوص والتواصل</button>
+                    <button onclick="switchPortalMgrTab('portfolio')" data-pm-tab="portfolio" class="pm-tab-btn py-2 px-2 rounded-lg text-[11px] font-bold transition">نماذج الأعمال</button>
+                    <button onclick="switchPortalMgrTab('testimonials')" data-pm-tab="testimonials" class="pm-tab-btn py-2 px-2 rounded-lg text-[11px] font-bold transition">التزكيات</button>
+                    <button onclick="switchPortalMgrTab('ourclients')" data-pm-tab="ourclients" class="pm-tab-btn py-2 px-2 rounded-lg text-[11px] font-bold transition">من عملائنا</button>
+                    <button onclick="switchPortalMgrTab('pricing')" data-pm-tab="pricing" class="pm-tab-btn py-2 px-2 rounded-lg text-[11px] font-bold transition">الأسعار</button>
                 </div>
 
                 <!-- PM 1: Contact & Hero Texts -->
@@ -1154,33 +1185,83 @@
                     <button type="submit" class="w-full py-2.5 rounded-xl brand-btn font-bold text-sm">حفظ النصوص وبيانات التواصل</button>
                 </form>
 
-                <!-- PM 2: Portfolio -->
+                <!-- PM 2: Portfolio (With Image Upload) -->
                 <div id="pm-portfolio" class="pm-section hidden space-y-3">
-                    <form onsubmit="handleAddPortfolioItem(event)" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <form onsubmit="handleAddPortfolioItem(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input id="newPortTitle" type="text" required placeholder="عنوان النموذج" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none">
                             <input id="newPortCat" type="text" required placeholder="التصنيف (تدقيق / تنسيق / فهرسة...)" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none">
                         </div>
                         <textarea id="newPortDesc" rows="2" required placeholder="وصف مختصر للعمل..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none"></textarea>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-image brand-text"></i>
+                                <span>رفع صورة للنموذج (اختياري)</span>
+                                <input id="newPortImageInput" type="file" accept="image/*" onchange="handleTempImageUpload(event, 'portfolio')" class="hidden">
+                            </label>
+                            <div id="newPortImagePreview" class="hidden flex items-center gap-2">
+                                <img src="" class="w-10 h-10 rounded-lg object-cover border border-slate-200">
+                                <button type="button" onclick="clearTempImage('portfolio')" class="text-xs text-red-600 font-bold">إزالة</button>
+                            </div>
+                        </div>
                         <button type="submit" class="w-full py-2 rounded-lg brand-btn font-bold text-xs">إضافة نموذج عمل</button>
                     </form>
                     <div id="pmPortfolioList" class="space-y-2"></div>
                 </div>
 
-                <!-- PM 3: Testimonials -->
+                <!-- PM 3: Testimonials (With Image Upload) -->
                 <div id="pm-testimonials" class="pm-section hidden space-y-3">
-                    <form onsubmit="handleAddTestimonialItem(event)" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <form onsubmit="handleAddTestimonialItem(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input id="newTestName" type="text" required placeholder="اسم العميل / الباحث" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none">
                             <input id="newTestRole" type="text" placeholder="الجامعة أو الصفة" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none">
                         </div>
-                        <textarea id="newTestText" rows="2" required placeholder="نص التزكية..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none"></textarea>
+                        <textarea id="newTestText" rows="2" placeholder="نص التزكية (أو ارفق لقطة شاشة بالأسفل)..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none"></textarea>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-image brand-text"></i>
+                                <span>رفع صورة التزكية / لقطة شاشة (اختياري)</span>
+                                <input id="newTestImageInput" type="file" accept="image/*" onchange="handleTempImageUpload(event, 'testimonial')" class="hidden">
+                            </label>
+                            <div id="newTestImagePreview" class="hidden flex items-center gap-2">
+                                <img src="" class="w-10 h-10 rounded-lg object-cover border border-slate-200">
+                                <button type="button" onclick="clearTempImage('testimonial')" class="text-xs text-red-600 font-bold">إزالة</button>
+                            </div>
+                        </div>
                         <button type="submit" class="w-full py-2 rounded-lg brand-btn font-bold text-xs">إضافة تزكية</button>
                     </form>
                     <div id="pmTestimonialsList" class="space-y-2"></div>
                 </div>
 
-                <!-- PM 4: Pricing -->
+                <!-- PM 4: Our Clients (Universities & Publishers with Logo) -->
+                <div id="pm-ourclients" class="pm-section hidden space-y-3">
+                    <form onsubmit="handleAddOurClientItem(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input id="newOCName" type="text" required placeholder="اسم الجامعة أو دار النشر *" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none">
+                            <select id="newOCType" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none">
+                                <option value="جامعة / مؤسسة أكاديمية">جامعة / مؤسسة أكاديمية</option>
+                                <option value="دار نشر وتوزيع">دار نشر وتوزيع</option>
+                                <option value="مركز بحثي / مجلة علمية">مركز بحثي / مجلة علمية</option>
+                                <option value="جهة أخرى">جهة أخرى</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-building-columns brand-text"></i>
+                                <span>رفع لوجو الجامعة / دار النشر</span>
+                                <input id="newOCLogoInput" type="file" accept="image/*" onchange="handleTempImageUpload(event, 'ourclient')" class="hidden">
+                            </label>
+                            <div id="newOCLogoPreview" class="hidden flex items-center gap-2">
+                                <img src="" class="w-10 h-10 rounded-lg object-contain bg-white p-1 border border-slate-200">
+                                <button type="button" onclick="clearTempImage('ourclient')" class="text-xs text-red-600 font-bold">إزالة</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2 rounded-lg brand-btn font-bold text-xs">إضافة إلى «من عملائنا»</button>
+                    </form>
+                    <div id="pmOurClientsList" class="space-y-2"></div>
+                </div>
+
+                <!-- PM 5: Pricing -->
                 <div id="pm-pricing" class="pm-section hidden space-y-3">
                     <form onsubmit="handleAddPricingItem(event)" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1197,7 +1278,7 @@
         </div>
     </div>
 
-    <!-- Settings & Brand Visual Identity Modal -->
+    <!-- Settings & Brand Visual Identity Modal (Default Currency Removed) -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col modal-animate">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -1251,16 +1332,6 @@
                     </form>
                 </div>
 
-                <!-- Default Currency -->
-                <div class="pt-4 border-t border-slate-100 space-y-2">
-                    <h4 class="text-sm font-extrabold text-slate-800">العملة الافتراضية</h4>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="setCurrency('ج.م')" data-currency="ج.م" class="currency-btn py-2 rounded-xl border font-bold text-xs transition">ج.م (جنيه)</button>
-                        <button type="button" onclick="setCurrency('ر.س')" data-currency="ر.س" class="currency-btn py-2 rounded-xl border font-bold text-xs transition">ر.س (ريال)</button>
-                        <button type="button" onclick="setCurrency('$')" data-currency="$" class="currency-btn py-2 rounded-xl border font-bold text-xs transition">$ (دولار)</button>
-                    </div>
-                </div>
-
                 <!-- Backup, Restore & Recovery -->
                 <div class="pt-4 border-t border-slate-100 space-y-2">
                     <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-database text-indigo-600"></i><span>النسخ الاحتياطي واستعادة البيانات</span></h4>
@@ -1300,9 +1371,16 @@
 
     <!-- ==================== APPLICATION SCRIPT ==================== -->
     <script>
+        // KEEP EXACT SAME KEY TO PRESERVE ALL EXISTING SAVED DATA
         const LOCAL_STORAGE_KEY = 'faeq_business_manager_v1';
         const SERVICE_OPTIONS = ['تدقيق لغوي', 'تنسيق رسائل وبحوث', 'فهرسة', 'تخريج أحاديث', 'صف كتب', 'رومنة مراجع', 'تصميم', 'أخرى'];
         const ROLE_OPTIONS = ['مدقق لغوي', 'منسق رسائل وبحوث', 'تخريج أحاديث', 'فهرسة', 'صف كتب', 'رومنة مراجع', 'تصميم أغلفة'];
+
+        const tempUploads = {
+            portfolio: '',
+            testimonial: '',
+            ourclient: ''
+        };
 
         const state = {
             isAdminUnlocked: false,
@@ -1332,6 +1410,7 @@
             replyTemplates: [],
             portfolio: [],
             testimonials: [],
+            ourClients: [],
             pricing: []
         };
 
@@ -1369,8 +1448,8 @@
                     }
                 ],
                 payments: [
-                    { id: 'pay_1', projectId: 'pr_1', amount: 2000, method: 'إنستاباي', date: getRelativeDateStr(-3), notes: 'دفعة أولى', isSample: true },
-                    { id: 'pay_2', projectId: 'pr_2', amount: 600, method: 'تحويل بنكي', date: getRelativeDateStr(-1), notes: '50% مقدم', isSample: true }
+                    { id: 'pay_1', projectId: 'pr_1', amount: 2000, currency: 'ج.م', method: 'إنستاباي', date: getRelativeDateStr(-3), notes: 'دفعة أولى', isSample: true },
+                    { id: 'pay_2', projectId: 'pr_2', amount: 600, currency: 'ر.س', method: 'تحويل بنكي', date: getRelativeDateStr(-1), notes: '50% مقدم', isSample: true }
                 ],
                 tasks: [
                     { id: 'tk_1', text: 'مراجعة الفهرس العام لرسالة د. عبدالله', projectId: 'pr_2', priority: 'عاجل', assignee: 'أ. سارة العتيبي', volume: 30, unit: 'صفحة', completed: false, createdAt: Date.now(), isSample: true },
@@ -1381,14 +1460,19 @@
                     { id: 'rep_2', title: 'إشعار جاهزية العمل', body: 'السلام عليكم ورحمة الله، نسعد بإبلاغكم أن عملكم البحثي قد اكتمل وتمت مراجعته بدقة في مركز فائق. ننتظر تأكيدكم لإرسال النسخة النهائية.' }
                 ],
                 portfolio: [
-                    { id: 'pf_1', title: 'تدقيق وتخريج أحاديث رسالة دكتوراه (340 صفحة)', category: 'تدقيق وتخريج أحاديث', desc: 'تدقيق لغوي ونحوي شامل مع تخريج كامل للأحاديث والآثار وفق المنهج الأكاديمي.' },
-                    { id: 'pf_2', title: 'تنسيق وفهرسة رسالة ماجستير وفق دليل APA', category: 'تنسيق وفهرسة', desc: 'إخراج فني متكامل مع فهارس آلية للآيات والأحاديث والأعلام والموضوعات.' },
-                    { id: 'pf_3', title: 'صف وإخراج كتاب علمي محكّم (280 صفحة)', category: 'صف كتب', desc: 'تجهيز للطباعة بمقاس 17×24 مع مراجعة لغوية نهائية وتصميم غلاف احترافي.' }
+                    { id: 'pf_1', title: 'تدقيق وتخريج أحاديث رسالة دكتوراه (340 صفحة)', category: 'تدقيق وتخريج أحاديث', desc: 'تدقيق لغوي ونحوي شامل مع تخريج كامل للأحاديث والآثار وفق المنهج الأكاديمي.', image: '' },
+                    { id: 'pf_2', title: 'تنسيق وفهرسة رسالة ماجستير وفق دليل APA', category: 'تنسيق وفهرسة', desc: 'إخراج فني متكامل مع فهارس آلية للآيات والأحاديث والأعلام والموضوعات.', image: '' },
+                    { id: 'pf_3', title: 'صف وإخراج كتاب علمي محكّم (280 صفحة)', category: 'صف كتب', desc: 'تجهيز للطباعة بمقاس 17×24 مع مراجعة لغوية نهائية وتصميم غلاف احترافي.', image: '' }
                 ],
                 testimonials: [
-                    { id: 'ts_1', name: 'د. عبدالله المنصور', role: 'أستاذ مساعد - جامعة الملك سعود', text: 'دقة متناهية في التدقيق والتنسيق والتزام رائع بموعد التسليم. أشكر فريق مركز فائق على احترافيتهم العالية.' },
-                    { id: 'ts_2', name: 'أ. منى الشريف', role: 'باحثة دكتوراه - جامعة القاهرة', text: 'أُجيزت رسالتي دون أي ملاحظات لغوية أو تنسيقية بفضل الله ثم جهود مركز فائق للخدمات البحثية.' },
-                    { id: 'ts_3', name: 'دار البيان للنشر', role: 'دار نشر وتوزيع', text: 'شريكنا المعتمد في صف الكتب ومراجعتها، جودة ممتازة وأسعار مناسبة جدًا.' }
+                    { id: 'ts_1', name: 'د. عبدالله المنصور', role: 'أستاذ مساعد - جامعة الملك سعود', text: 'دقة متناهية في التدقيق والتنسيق والتزام رائع بموعد التسليم. أشكر فريق مركز فائق على احترافيتهم العالية.', image: '' },
+                    { id: 'ts_2', name: 'أ. منى الشريف', role: 'باحثة دكتوراه - جامعة القاهرة', text: 'أُجيزت رسالتي دون أي ملاحظات لغوية أو تنسيقية بفضل الله ثم جهود مركز فائق للخدمات البحثية.', image: '' },
+                    { id: 'ts_3', name: 'دار البيان للنشر', role: 'دار نشر وتوزيع', text: 'شريكنا المعتمد في صف الكتب ومراجعتها، جودة ممتازة وأسعار مناسبة جدًا.', image: '' }
+                ],
+                ourClients: [
+                    { id: 'oc_1', name: 'جامعة الملك سعود', type: 'جامعة / مؤسسة أكاديمية', logo: '' },
+                    { id: 'oc_2', name: 'جامعة القاهرة', type: 'جامعة / مؤسسة أكاديمية', logo: '' },
+                    { id: 'oc_3', name: 'دار البيان للنشر والتوزيع', type: 'دار نشر وتوزيع', logo: '' }
                 ],
                 pricing: [
                     { id: 'pc_1', title: 'التدقيق اللغوي الشامل', price: '15 ج.م', unit: 'لكل صفحة (250 كلمة)', desc: 'مراجعة نحوية وإملائية وصرفية وضبط علامات الترقيم بدقة.' },
@@ -1396,6 +1480,52 @@
                     { id: 'pc_3', title: 'تخريج الأحاديث والآثار', price: '20 ج.م', unit: 'لكل صفحة', desc: 'عزو دقيق للمصادر الأصلية مع بيان درجة الحديث.' }
                 ]
             };
+        }
+
+        // ==================== CURRENCY SEPARATION & DISTINCTION ENGINE ====================
+        function getCurrencyMeta(curr) {
+            const c = curr || 'ج.م';
+            if (c === 'ر.س') return { label: 'ر.س', name: 'ريال سعودي', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', darkBadge: 'bg-indigo-400/25 text-white border-indigo-300/40' };
+            if (c === '$') return { label: '$', name: 'دولار أمريكي', badge: 'bg-amber-50 text-amber-800 border-amber-300', darkBadge: 'bg-amber-400/25 text-white border-amber-300/40' };
+            return { label: c, name: 'جنيه مصري', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', darkBadge: 'bg-emerald-400/25 text-white border-emerald-300/40' };
+        }
+
+        function renderCurrencyBadge(curr) {
+            const m = getCurrencyMeta(curr);
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${m.badge}">${escapeHTML(m.label)}</span>`;
+        }
+
+        function addToCurrencyMap(map, curr, amount) {
+            const c = curr || 'ج.م';
+            const num = Number(amount) || 0;
+            if (!map[c]) map[c] = 0;
+            map[c] += num;
+        }
+
+        function renderCurrencyTotalsHTML(map, options = {}) {
+            const { dark = false, compact = false, zeroText = '0' } = options;
+            const entries = Object.entries(map).filter(([, val]) => Math.round(val) !== 0);
+            if (!entries.length) {
+                return `<div class="${compact ? 'text-sm' : 'text-xl sm:text-2xl'} font-extrabold ${dark ? 'text-white' : 'text-slate-400'}">${zeroText}</div>`;
+            }
+            return entries.map(([curr, val]) => {
+                const m = getCurrencyMeta(curr);
+                const formatted = Math.round(val).toLocaleString('en-US');
+                if (compact) {
+                    return `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${m.badge}"><span>${formatted}</span><span>${escapeHTML(curr)}</span></div>`;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-2 ${dark ? 'bg-white/10 px-2.5 py-1.5 rounded-xl' : 'bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100'}">
+                        <span class="text-base sm:text-lg font-extrabold ${dark ? 'text-white' : 'text-slate-800'}">${formatted}</span>
+                        <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${dark ? m.darkBadge : m.badge}">${escapeHTML(curr)}</span>
+                    </div>`;
+            }).join('');
+        }
+
+        function getPaymentCurrency(pay) {
+            if (pay && pay.currency) return pay.currency;
+            const proj = pay ? getProjectById(pay.projectId) : null;
+            return (proj && proj.currency) ? proj.currency : 'ج.م';
         }
 
         // ==================== SMART BACKWARD-COMPATIBILITY & RECOVERY ENGINE ====================
@@ -1413,7 +1543,7 @@
                     ...p,
                     services: Array.isArray(p.services) && p.services.length ? p.services : [p.serviceType || 'تدقيق لغوي'],
                     status: p.status === 'مراجعة' ? 'قيد المراجعة' : (p.status || 'جديد'),
-                    currency: p.currency || state.currency
+                    currency: p.currency || data.currency || 'ج.م'
                 }));
             }
             if (Array.isArray(data.payments)) state.payments = data.payments;
@@ -1429,6 +1559,7 @@
             if (Array.isArray(data.replies) && !data.replyTemplates) state.replyTemplates = data.replies;
             if (Array.isArray(data.portfolio)) state.portfolio = data.portfolio;
             if (Array.isArray(data.testimonials)) state.testimonials = data.testimonials;
+            if (Array.isArray(data.ourClients)) state.ourClients = data.ourClients;
             if (Array.isArray(data.pricing)) state.pricing = data.pricing;
         }
 
@@ -1486,7 +1617,6 @@
             } catch (err) {
                 console.warn('Scan error:', err);
             }
-            // Sort: real user data first, non-current keys first
             results.sort((a, b) => (b.realCount - a.realCount) || (a.isCurrent ? 1 : -1));
             return results;
         }
@@ -1581,11 +1711,13 @@
                     replyTemplates: state.replyTemplates,
                     portfolio: state.portfolio,
                     testimonials: state.testimonials,
+                    ourClients: state.ourClients,
                     pricing: state.pricing
                 };
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
             } catch (err) {
                 console.warn('Storage error:', err);
+                showToast('مساحة التخزين بالمتصفح ممتلئة، حاول تقليل حجم الصور المرفوعة', 'error');
             }
         }
 
@@ -1597,7 +1729,6 @@
                 if (raw) loadedCurrent = JSON.parse(raw);
             } catch (e) {}
 
-            // Auto-detect older keys if current key is missing or only has sample data
             const allKeys = scanAllBrowserStorage();
             const legacyReal = allKeys.find(x => !x.isCurrent && !x.onlySample && x.realCount > 0);
 
@@ -1612,7 +1743,6 @@
             if (loadedCurrent) {
                 Object.assign(state, defs);
                 normalizeImportedData(loadedCurrent);
-                // Show banner in admin if another legacy key with real data exists
                 if (legacyReal) {
                     const banner = document.getElementById('recoveryAlertBanner');
                     if (banner) banner.classList.remove('hidden');
@@ -1624,13 +1754,79 @@
             saveState();
         }
 
+        // ==================== IMAGE COMPRESSION HELPER ====================
+        function compressImageFile(file, maxSize = 800, keepTransparency = false) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w >= h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!keepTransparency) {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
+                        }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const mime = keepTransparency ? 'image/png' : 'image/jpeg';
+                        resolve(canvas.toDataURL(mime, 0.8));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleTempImageUpload(e, target) {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const isLogo = target === 'ourclient';
+                const dataUrl = await compressImageFile(file, isLogo ? 360 : 900, isLogo);
+                tempUploads[target] = dataUrl;
+                const previewId = target === 'portfolio' ? 'newPortImagePreview' : target === 'testimonial' ? 'newTestImagePreview' : 'newOCLogoPreview';
+                const wrap = document.getElementById(previewId);
+                wrap.querySelector('img').src = dataUrl;
+                wrap.classList.remove('hidden');
+                showToast('تم تجهيز الصورة بنجاح', 'info');
+            } catch {
+                showToast('تعذر قراءة الصورة', 'error');
+            }
+            e.target.value = '';
+        }
+
+        function clearTempImage(target) {
+            tempUploads[target] = '';
+            const previewId = target === 'portfolio' ? 'newPortImagePreview' : target === 'testimonial' ? 'newTestImagePreview' : 'newOCLogoPreview';
+            const wrap = document.getElementById(previewId);
+            if (wrap) {
+                wrap.classList.add('hidden');
+                wrap.querySelector('img').src = '';
+            }
+        }
+
+        function openImageLightbox(src, caption = '') {
+            if (!src) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption;
+            openModal('imageLightboxModal');
+        }
+
         // ==================== UTILITIES ====================
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-        function formatMoney(val, curr = state.currency) {
-            return `${(Number(val) || 0).toLocaleString('en-US')} ${curr || state.currency}`;
+        function formatMoney(val, curr = 'ج.م') {
+            return `${(Number(val) || 0).toLocaleString('en-US')} ${curr || 'ج.م'}`;
         }
         function cleanPhone(p) { return String(p || '').replace(/[^\d]/g, ''); }
         function getClientById(id) { return state.clients.find(c => c.id === id) || null; }
@@ -1869,10 +2065,11 @@
         function switchPortalTab(tab) {
             state.portalTab = tab;
             document.querySelectorAll('.portal-section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`portal-${tab}`).classList.remove('hidden');
+            const sec = document.getElementById(`portal-${tab}`);
+            if (sec) sec.classList.remove('hidden');
             document.querySelectorAll('.portal-tab-btn').forEach(btn => {
                 const active = btn.dataset.portalTab === tab;
-                btn.className = `portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-bold transition ${
+                btn.className = `portal-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-sm font-bold transition ${
                     active ? 'brand-btn shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`;
             });
@@ -1887,35 +2084,67 @@
             document.getElementById('portalDisplayWhatsapp').textContent = '+' + cleanPhone(state.centerWhatsapp);
             document.getElementById('portalDisplayHours').textContent = state.centerHours;
 
+            // 1. Portfolio (with image support)
             const pList = document.getElementById('portalPortfolioList');
             pList.innerHTML = state.portfolio.length ? state.portfolio.map(item => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-3">
-                    <div>
-                        <span class="inline-block px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-[11px] font-bold mb-2">${escapeHTML(item.category)}</span>
-                        <h4 class="font-extrabold text-slate-800 text-base mb-1.5">${escapeHTML(item.title)}</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">${escapeHTML(item.desc)}</p>
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                    ${item.image ? `
+                        <div onclick="openImageLightbox('${item.image}', '${escapeHTML(item.title)}')" class="cursor-pointer h-44 w-full bg-slate-100 overflow-hidden relative group">
+                            <img src="${item.image}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-slate-900/65 text-white text-[10px] font-bold"><i class="fa-solid fa-magnifying-glass-plus ml-1"></i>تكبير</div>
+                        </div>` : ''}
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-[11px] font-bold mb-2">${escapeHTML(item.category)}</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-1.5">${escapeHTML(item.title)}</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">${escapeHTML(item.desc)}</p>
+                        </div>
+                        <button onclick="contactCenterWhatsApp('السلام عليكم، أرغب في طلب خدمة مشابهة لـ: ${escapeHTML(item.title)}')" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                            <i class="fa-brands fa-whatsapp text-base"></i><span>اطلب خدمة مشابهة</span>
+                        </button>
                     </div>
-                    <button onclick="contactCenterWhatsApp('السلام عليكم، أرغب في طلب خدمة مشابهة لـ: ${escapeHTML(item.title)}')" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition">
-                        <i class="fa-brands fa-whatsapp text-base"></i><span>اطلب خدمة مشابهة</span>
-                    </button>
                 </div>`).join('') : `<p class="col-span-full text-center text-slate-400 text-sm py-8">لا توجد نماذج أعمال مضافة بعد.</p>`;
 
+            // 2. Testimonials (with image/screenshot support)
             const tList = document.getElementById('portalTestimonialsList');
             tList.innerHTML = state.testimonials.length ? state.testimonials.map(t => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-3">
-                    <div>
-                        <div class="text-amber-400 text-xs mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">"${escapeHTML(t.text)}"</p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-full brand-soft-bg brand-text font-extrabold text-sm flex items-center justify-center">${escapeHTML((t.name || 'ع').charAt(0))}</div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between">
+                    ${t.image ? `
+                        <div onclick="openImageLightbox('${t.image}', '${escapeHTML(t.name)}')" class="cursor-pointer h-48 w-full bg-slate-50 border-b border-slate-100 overflow-hidden relative group flex items-center justify-center">
+                            <img src="${t.image}" alt="تزكية ${escapeHTML(t.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-slate-900/65 text-white text-[10px] font-bold"><i class="fa-solid fa-magnifying-glass-plus ml-1"></i>عرض الصورة</div>
+                        </div>` : ''}
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                            <div class="text-xs font-extrabold text-slate-800">${escapeHTML(t.name)}</div>
-                            <div class="text-[11px] text-slate-400">${escapeHTML(t.role || '')}</div>
+                            <div class="text-amber-400 text-xs mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                            ${t.text ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed">"${escapeHTML(t.text)}"</p>` : ''}
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full brand-soft-bg brand-text font-extrabold text-sm flex items-center justify-center shrink-0">${escapeHTML((t.name || 'ع').charAt(0))}</div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHTML(t.name)}</div>
+                                <div class="text-[11px] text-slate-400 truncate">${escapeHTML(t.role || '')}</div>
+                            </div>
                         </div>
                     </div>
                 </div>`).join('') : `<p class="col-span-full text-center text-slate-400 text-sm py-8">لا توجد تزكيات مضافة بعد.</p>`;
 
+            // 3. Our Clients (Universities & Publishers with Logos)
+            const ocList = document.getElementById('portalOurClientsList');
+            ocList.innerHTML = state.ourClients.length ? state.ourClients.map(oc => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-5 flex flex-col items-center text-center gap-3">
+                    <div class="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-2.5 overflow-hidden">
+                        ${oc.logo
+                            ? `<img src="${oc.logo}" alt="${escapeHTML(oc.name)}" class="w-full h-full object-contain">`
+                            : `<i class="fa-solid fa-building-columns text-3xl brand-text opacity-70"></i>`}
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-800 text-sm leading-snug">${escapeHTML(oc.name)}</h4>
+                        ${oc.type ? `<span class="inline-block mt-1 px-2.5 py-0.5 rounded-full brand-soft-bg brand-text text-[10px] font-bold">${escapeHTML(oc.type)}</span>` : ''}
+                    </div>
+                </div>`).join('') : `<p class="col-span-full text-center text-slate-400 text-sm py-8">لم يتم إضافة جهات أو جامعات في «من عملائنا» بعد.</p>`;
+
+            // 4. Pricing
             const prList = document.getElementById('portalPricingList');
             prList.innerHTML = state.pricing.length ? state.pricing.map(pr => `
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
@@ -1952,6 +2181,9 @@
             document.getElementById('pmHeroSub').value = state.heroSub;
             document.getElementById('pmContactSub').value = state.contactSub;
             document.getElementById('pmHours').value = state.centerHours;
+            clearTempImage('portfolio');
+            clearTempImage('testimonial');
+            clearTempImage('ourclient');
             switchPortalMgrTab('contact');
             renderPortalManagerLists();
             openModal('portalManagerModal');
@@ -1959,23 +2191,41 @@
         function switchPortalMgrTab(tab) {
             state.portalMgrTab = tab;
             document.querySelectorAll('.pm-section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`pm-${tab}`).classList.remove('hidden');
+            const sec = document.getElementById(`pm-${tab}`);
+            if (sec) sec.classList.remove('hidden');
             document.querySelectorAll('.pm-tab-btn').forEach(b => {
                 const active = b.dataset.pmTab === tab;
-                b.className = `pm-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold transition ${active ? 'bg-white brand-text shadow-sm' : 'text-slate-600'}`;
+                b.className = `pm-tab-btn py-2 px-2 rounded-lg text-[11px] font-bold transition ${active ? 'bg-white brand-text shadow-sm' : 'text-slate-600'}`;
             });
         }
         function renderPortalManagerLists() {
             document.getElementById('pmPortfolioList').innerHTML = state.portfolio.map(i => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                    <div><strong class="text-slate-800">${escapeHTML(i.title)}</strong> <span class="text-slate-400">(${escapeHTML(i.category)})</span></div>
-                    <button onclick="deletePortalItem('portfolio','${i.id}')" class="text-red-500 p-1"><i class="fa-solid fa-trash-can"></i></button>
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${i.image ? `<img src="${i.image}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-slate-200/70 text-slate-400 flex items-center justify-center shrink-0"><i class="fa-regular fa-image"></i></div>`}
+                        <div class="truncate"><strong class="text-slate-800">${escapeHTML(i.title)}</strong> <span class="text-slate-400">(${escapeHTML(i.category)})</span></div>
+                    </div>
+                    <button onclick="deletePortalItem('portfolio','${i.id}')" class="text-red-500 p-1 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
                 </div>`).join('');
+
             document.getElementById('pmTestimonialsList').innerHTML = state.testimonials.map(i => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                    <div><strong class="text-slate-800">${escapeHTML(i.name)}</strong>: ${escapeHTML(i.text.slice(0, 50))}...</div>
-                    <button onclick="deletePortalItem('testimonials','${i.id}')" class="text-red-500 p-1"><i class="fa-solid fa-trash-can"></i></button>
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${i.image ? `<img src="${i.image}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-star"></i></div>`}
+                        <div class="truncate"><strong class="text-slate-800">${escapeHTML(i.name)}</strong>${i.text ? ': ' + escapeHTML(i.text.slice(0, 45)) + '...' : ' (صورة تزكية)'}</div>
+                    </div>
+                    <button onclick="deletePortalItem('testimonials','${i.id}')" class="text-red-500 p-1 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
                 </div>`).join('');
+
+            document.getElementById('pmOurClientsList').innerHTML = state.ourClients.map(i => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${i.logo ? `<img src="${i.logo}" class="w-10 h-10 rounded-lg object-contain bg-white p-1 border border-slate-200 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-slate-200/70 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-building-columns"></i></div>`}
+                        <div class="truncate"><strong class="text-slate-800">${escapeHTML(i.name)}</strong> <span class="text-slate-400">(${escapeHTML(i.type || '')})</span></div>
+                    </div>
+                    <button onclick="deletePortalItem('ourClients','${i.id}')" class="text-red-500 p-1 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+                </div>`).join('');
+
             document.getElementById('pmPricingList').innerHTML = state.pricing.map(i => `
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                     <div><strong class="text-slate-800">${escapeHTML(i.title)}</strong> — <span class="brand-text font-bold">${escapeHTML(i.price)}</span></div>
@@ -1996,13 +2246,46 @@
         }
         function handleAddPortfolioItem(e) {
             e.preventDefault();
-            state.portfolio.unshift({ id: 'pf_' + Date.now(), title: document.getElementById('newPortTitle').value.trim(), category: document.getElementById('newPortCat').value.trim(), desc: document.getElementById('newPortDesc').value.trim() });
-            e.target.reset(); saveState(); renderPortalManagerLists(); renderClientPortal(); showToast('تمت إضافة نموذج العمل');
+            state.portfolio.unshift({
+                id: 'pf_' + Date.now(),
+                title: document.getElementById('newPortTitle').value.trim(),
+                category: document.getElementById('newPortCat').value.trim(),
+                desc: document.getElementById('newPortDesc').value.trim(),
+                image: tempUploads.portfolio || ''
+            });
+            e.target.reset();
+            clearTempImage('portfolio');
+            saveState(); renderPortalManagerLists(); renderClientPortal(); showToast('تمت إضافة نموذج العمل');
         }
         function handleAddTestimonialItem(e) {
             e.preventDefault();
-            state.testimonials.unshift({ id: 'ts_' + Date.now(), name: document.getElementById('newTestName').value.trim(), role: document.getElementById('newTestRole').value.trim(), text: document.getElementById('newTestText').value.trim() });
-            e.target.reset(); saveState(); renderPortalManagerLists(); renderClientPortal(); showToast('تمت إضافة التزكية');
+            const textVal = document.getElementById('newTestText').value.trim();
+            if (!textVal && !tempUploads.testimonial) {
+                showToast('أدخل نص التزكية أو ارفع صورة لها', 'error');
+                return;
+            }
+            state.testimonials.unshift({
+                id: 'ts_' + Date.now(),
+                name: document.getElementById('newTestName').value.trim(),
+                role: document.getElementById('newTestRole').value.trim(),
+                text: textVal,
+                image: tempUploads.testimonial || ''
+            });
+            e.target.reset();
+            clearTempImage('testimonial');
+            saveState(); renderPortalManagerLists(); renderClientPortal(); showToast('تمت إضافة التزكية');
+        }
+        function handleAddOurClientItem(e) {
+            e.preventDefault();
+            state.ourClients.unshift({
+                id: 'oc_' + Date.now(),
+                name: document.getElementById('newOCName').value.trim(),
+                type: document.getElementById('newOCType').value,
+                logo: tempUploads.ourclient || ''
+            });
+            e.target.reset();
+            clearTempImage('ourclient');
+            saveState(); renderPortalManagerLists(); renderClientPortal(); showToast('تمت الإضافة إلى «من عملائنا»');
         }
         function handleAddPricingItem(e) {
             e.preventDefault();
@@ -2019,7 +2302,7 @@
             dashboard: { title: 'الرئيسية', sub: 'نظرة شاملة على مشاريع ومستحقات المركز' },
             projects: { title: 'المشاريع والتسليم', sub: 'متابعة الأعمال والمواعيد والعملات' },
             clients: { title: 'العملاء وواتساب', sub: 'دليل العملاء وقوالب الردود الجاهزة' },
-            payments: { title: 'المدفوعات والحسابات', sub: 'الدفعات، الفواتير PDF، السجل الشهري وحاسبة الأسعار' },
+            payments: { title: 'المدفوعات والحسابات', sub: 'حساب كل عملة على حدة، الفواتير PDF، والسجل الشهري' },
             tasks: { title: 'المهام اليومية', sub: 'تنظيم المهام المرتبطة بالمشاريع' },
             team: { title: 'فريق العمل', sub: 'أعضاء الفريق، التخصصات، النسب، وروابط التواصل' }
         };
@@ -2094,12 +2377,18 @@
         function renderDashboard() {
             const active = state.projects.filter(p => p.status !== 'تم التسليم');
             const urgent = active.filter(p => getDaysUntil(p.deadline) <= 0);
-            const rem = state.projects.reduce((s, p) => s + Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0)), 0);
+            const remByCurr = {};
+            state.projects.forEach(p => {
+                const r = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
+                if (r > 0) addToCurrencyMap(remByCurr, p.currency || 'ج.م', r);
+            });
             const pending = state.tasks.filter(t => !t.completed);
 
             document.getElementById('kpiActiveProjects').textContent = active.length;
             document.getElementById('kpiUrgentDeadlines').textContent = urgent.length;
-            document.getElementById('kpiRemainingAmount').textContent = formatMoney(rem);
+            document.getElementById('kpiRemainingAmount').innerHTML = Object.keys(remByCurr).length
+                ? `<div class="flex flex-wrap gap-1 mt-1">${renderCurrencyTotalsHTML(remByCurr, { compact: true })}</div>`
+                : `<span class="text-2xl font-extrabold text-emerald-600">0</span>`;
             document.getElementById('kpiPendingTasks').textContent = pending.length;
 
             const dl = document.getElementById('dashboardDeadlinesList');
@@ -2160,7 +2449,7 @@
             box.innerHTML = list.map(p => {
                 const c = getClientById(p.clientId);
                 const badge = getDeadlineBadge(p.deadline, p.status);
-                const curr = p.currency || state.currency;
+                const curr = p.currency || 'ج.م';
                 const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
                 const svcs = Array.isArray(p.services) && p.services.length ? p.services : [p.serviceType || 'خدمة'];
                 const waMsg = `السلام عليكم ${c ? c.name : ''}، تحديث بخصوص "${p.title}": الحالة (${p.status}) وموعد التسليم ${p.deadline}.`;
@@ -2169,7 +2458,10 @@
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
                                 <div class="flex flex-wrap gap-1">${svcs.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHTML(s)}</span>`).join('')}</div>
-                                <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-bold ${badge.classes}">${badge.text}</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${renderCurrencyBadge(curr)}
+                                    <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-bold ${badge.classes}">${badge.text}</span>
+                                </div>
                             </div>
                             <h4 class="font-extrabold text-slate-800 text-base mb-2">${escapeHTML(p.title)}</h4>
                             <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
@@ -2219,7 +2511,7 @@
             document.getElementById('projectDeadline').value = p ? p.deadline : getRelativeDateStr(3);
             document.getElementById('projectVolume').value = p ? (p.volume || '') : '';
             document.getElementById('projectVolumeUnit').value = p ? (p.volumeUnit || 'صفحة') : 'صفحة';
-            document.getElementById('projectCurrency').value = p ? (p.currency || state.currency) : state.currency;
+            document.getElementById('projectCurrency').value = p ? (p.currency || 'ج.م') : 'ج.م';
             document.getElementById('projectPrice').value = p ? (p.price || 0) : 0;
             document.getElementById('projectPaid').value = p ? (p.paid || 0) : 0;
             document.getElementById('projectStatus').value = p ? p.status : 'جديد';
@@ -2231,7 +2523,7 @@
         function updateProjectRemainingPreview() {
             const pr = Number(document.getElementById('projectPrice').value) || 0;
             const pd = Number(document.getElementById('projectPaid').value) || 0;
-            const cur = document.getElementById('projectCurrency').value || state.currency;
+            const cur = document.getElementById('projectCurrency').value || 'ج.م';
             document.getElementById('projectRemainingPreview').textContent = formatMoney(Math.max(0, pr - pd), cur);
         }
 
@@ -2242,6 +2534,7 @@
             const id = document.getElementById('projectId').value;
             const svcs = [...document.querySelectorAll('input[name="projSvc"]:checked')].map(x => x.value);
             const paidVal = Number(document.getElementById('projectPaid').value) || 0;
+            const projCurrency = document.getElementById('projectCurrency').value || 'ج.م';
             const item = {
                 id: id || ('pr_' + Date.now()),
                 title: document.getElementById('projectTitle').value.trim(),
@@ -2252,7 +2545,7 @@
                 createdAt: getRelativeDateStr(0),
                 volume: Number(document.getElementById('projectVolume').value) || 0,
                 volumeUnit: document.getElementById('projectVolumeUnit').value,
-                currency: document.getElementById('projectCurrency').value,
+                currency: projCurrency,
                 price: Number(document.getElementById('projectPrice').value) || 0,
                 paid: paidVal,
                 status: document.getElementById('projectStatus').value,
@@ -2265,12 +2558,12 @@
                 const idx = state.projects.findIndex(x => x.id === id);
                 state.projects[idx] = item;
                 if (old && paidVal > (Number(old.paid) || 0)) {
-                    state.payments.push({ id: 'pay_' + Date.now(), projectId: item.id, amount: paidVal - (Number(old.paid) || 0), method: 'تحويل بنكي', date: getRelativeDateStr(0), notes: 'تحديث دفعة من المشروع', isSample: false });
+                    state.payments.push({ id: 'pay_' + Date.now(), projectId: item.id, amount: paidVal - (Number(old.paid) || 0), currency: projCurrency, method: 'تحويل بنكي', date: getRelativeDateStr(0), notes: 'تحديث دفعة من المشروع', isSample: false });
                 }
             } else {
                 state.projects.push(item);
                 if (paidVal > 0) {
-                    state.payments.push({ id: 'pay_' + Date.now(), projectId: item.id, amount: paidVal, method: 'تحويل بنكي', date: getRelativeDateStr(0), notes: 'دفعة مقدمة عند إنشاء المشروع', isSample: false });
+                    state.payments.push({ id: 'pay_' + Date.now(), projectId: item.id, amount: paidVal, currency: projCurrency, method: 'تحويل بنكي', date: getRelativeDateStr(0), notes: 'دفعة مقدمة عند إنشاء المشروع', isSample: false });
                 }
             }
             saveState(); closeModal('projectModal'); renderAll();
@@ -2301,7 +2594,11 @@
 
             box.innerHTML = list.map(c => {
                 const projs = state.projects.filter(p => p.clientId === c.id);
-                const rem = projs.reduce((s, p) => s + Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0)), 0);
+                const remMap = {};
+                projs.forEach(p => {
+                    const r = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
+                    if (r > 0) addToCurrencyMap(remMap, p.currency || 'ج.م', r);
+                });
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between gap-3">
                         <div>
@@ -2320,7 +2617,10 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-3 p-2.5 rounded-xl bg-slate-50 text-xs">
                                 <div><span class="text-slate-400 block text-[10px]">المشاريع</span><strong>${projs.length}</strong></div>
-                                <div><span class="text-slate-400 block text-[10px]">المتبقي</span><strong class="${rem > 0 ? 'text-amber-600' : 'text-emerald-600'}">${formatMoney(rem)}</strong></div>
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">المتبقي</span>
+                                    <div class="flex flex-wrap gap-1 mt-0.5">${Object.keys(remMap).length ? renderCurrencyTotalsHTML(remMap, { compact: true }) : '<strong class="text-emerald-600">خالص</strong>'}</div>
+                                </div>
                             </div>
                             <div class="mt-2 flex items-center justify-between text-xs">
                                 <span dir="ltr" class="font-mono font-semibold text-slate-700">${escapeHTML(c.phone)}</span>
@@ -2424,7 +2724,7 @@
                 </div>`).join('') || `<p class="text-xs text-slate-400 text-center py-4">لا توجد قوالب محفوظة</p>`;
         }
 
-        // ==================== 4. PAYMENTS, INVOICES, MONTHLY & CALCULATOR ====================
+        // ==================== 4. PAYMENTS, INVOICES, MONTHLY & CALCULATOR (MULTI-CURRENCY) ====================
         function setPaymentSubTab(tab) {
             state.paymentSubTab = tab;
             document.querySelectorAll('.pay-sub-section').forEach(s => s.classList.add('hidden'));
@@ -2438,45 +2738,70 @@
         }
 
         function renderPayments() {
-            const rev = state.projects.reduce((s, p) => s + (Number(p.price) || 0), 0);
-            const col = state.projects.reduce((s, p) => s + (Number(p.paid) || 0), 0);
-            document.getElementById('finTotalCollected').textContent = formatMoney(col);
-            document.getElementById('finTotalRemaining').textContent = formatMoney(Math.max(0, rev - col));
-            document.getElementById('finTotalRevenue').textContent = formatMoney(rev);
+            const revByCurr = {};
+            const colByCurr = {};
+            const remByCurr = {};
+
+            state.projects.forEach(p => {
+                const curr = p.currency || 'ج.م';
+                const price = Number(p.price) || 0;
+                const paid = Number(p.paid) || 0;
+                const rem = Math.max(0, price - paid);
+                addToCurrencyMap(revByCurr, curr, price);
+                addToCurrencyMap(colByCurr, curr, paid);
+                addToCurrencyMap(remByCurr, curr, rem);
+            });
+
+            document.getElementById('finTotalCollected').innerHTML = renderCurrencyTotalsHTML(colByCurr, { dark: true });
+            document.getElementById('finTotalRemaining').innerHTML = renderCurrencyTotalsHTML(remByCurr);
+            document.getElementById('finTotalRevenue').innerHTML = renderCurrencyTotalsHTML(revByCurr);
 
             const q = (document.getElementById('paymentSearch').value || '').trim().toLowerCase();
+            const currFilter = document.getElementById('paymentCurrencyFilter').value;
             const mth = document.getElementById('paymentMethodFilter').value;
+
             const list = state.payments.filter(pay => {
                 const p = getProjectById(pay.projectId);
                 const c = p ? getClientById(p.clientId) : null;
-                return (!q || (p && p.title.toLowerCase().includes(q)) || (c && c.name.toLowerCase().includes(q)) || (pay.notes || '').toLowerCase().includes(q)) && (mth === 'all' || pay.method === mth);
+                const pCurr = getPaymentCurrency(pay);
+                const matchSearch = !q || (p && p.title.toLowerCase().includes(q)) || (c && c.name.toLowerCase().includes(q)) || (pay.notes || '').toLowerCase().includes(q);
+                const matchCurr = currFilter === 'all' || pCurr === currFilter;
+                const matchMethod = mth === 'all' || pay.method === mth;
+                return matchSearch && matchCurr && matchMethod;
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             document.getElementById('paymentsList').innerHTML = list.length ? list.map(pay => {
                 const p = getProjectById(pay.projectId);
                 const c = p ? getClientById(p.clientId) : null;
-                const curr = p ? (p.currency || state.currency) : state.currency;
+                const curr = getPaymentCurrency(pay);
+                const cm = getCurrencyMeta(curr);
                 return `
                     <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
-                        <div>
-                            <div class="font-bold text-slate-800 text-sm">${escapeHTML(p ? p.title : 'مشروع محذوف')}</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-slate-800 text-sm">${escapeHTML(p ? p.title : 'مشروع محذوف')}</span>
+                                <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${cm.badge}">${escapeHTML(cm.name)}</span>
+                            </div>
                             <div class="text-xs text-slate-500 mt-0.5">${escapeHTML(c ? c.name : '—')} • ${escapeHTML(pay.method)} • ${escapeHTML(pay.date)} ${pay.notes ? '• ' + escapeHTML(pay.notes) : ''}</div>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-extrabold text-emerald-700">+ ${formatMoney(pay.amount, curr)}</span>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="px-2.5 py-1 rounded-xl border text-sm font-extrabold ${cm.badge}">+ ${formatMoney(pay.amount, curr)}</span>
                             <button onclick="confirmDeletePayment('${pay.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
                         </div>
                     </div>`;
-            }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة</p>`;
+            }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة مطابقة</p>`;
 
             document.getElementById('projectInvoicesList').innerHTML = state.projects.map(p => {
                 const c = getClientById(p.clientId);
-                const curr = p.currency || state.currency;
+                const curr = p.currency || 'ج.م';
                 const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
                 return `
                     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
                         <div>
-                            <h4 class="font-extrabold text-slate-800 text-sm">${escapeHTML(p.title)}</h4>
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-extrabold text-slate-800 text-sm">${escapeHTML(p.title)}</h4>
+                                ${renderCurrencyBadge(curr)}
+                            </div>
                             <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(c ? c.name : '—')}</p>
                             <div class="grid grid-cols-3 gap-2 mt-3 p-2.5 rounded-xl bg-slate-50 text-xs text-center">
                                 <div><span class="text-slate-400 block text-[10px]">الإجمالي</span><strong>${formatMoney(p.price, curr)}</strong></div>
@@ -2495,7 +2820,7 @@
 
         function openPaymentModal() {
             const sel = document.getElementById('paymentProjectId');
-            sel.innerHTML = state.projects.length ? state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)}</option>`).join('') : '<option value="">أضف مشروعًا أولًا</option>';
+            sel.innerHTML = state.projects.length ? state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)} (${escapeHTML(p.currency || 'ج.م')})</option>`).join('') : '<option value="">أضف مشروعًا أولًا</option>';
             document.getElementById('paymentForm').reset();
             document.getElementById('paymentDate').value = getRelativeDateStr(0);
             showPaymentProjectHint();
@@ -2505,7 +2830,8 @@
             const p = getProjectById(document.getElementById('paymentProjectId').value);
             const h = document.getElementById('paymentProjectHint');
             if (!p) { h.classList.add('hidden'); return; }
-            h.textContent = `المتبقي على المشروع: ${formatMoney(Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0)), p.currency || state.currency)}`;
+            const curr = p.currency || 'ج.م';
+            h.textContent = `العملة: ${curr} — المتبقي على المشروع: ${formatMoney(Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0)), curr)}`;
             h.classList.remove('hidden');
         }
         function handlePaymentSubmit(e) {
@@ -2514,8 +2840,9 @@
             const p = getProjectById(pid);
             if (!p) { showToast('اختر مشروعًا صحيحًا', 'error'); return; }
             const amt = Number(document.getElementById('paymentAmount').value) || 0;
+            const curr = p.currency || 'ج.م';
             p.paid = (Number(p.paid) || 0) + amt;
-            state.payments.push({ id: 'pay_' + Date.now(), projectId: pid, amount: amt, date: document.getElementById('paymentDate').value, method: document.getElementById('paymentMethod').value, notes: document.getElementById('paymentNotes').value.trim(), isSample: false });
+            state.payments.push({ id: 'pay_' + Date.now(), projectId: pid, amount: amt, currency: curr, date: document.getElementById('paymentDate').value, method: document.getElementById('paymentMethod').value, notes: document.getElementById('paymentNotes').value.trim(), isSample: false });
             saveState(); closeModal('paymentModal'); renderAll(); showToast('تم تسجيل الدفعة وتحديث المشروع');
         }
         function confirmDeletePayment(id) {
@@ -2533,7 +2860,7 @@
             const p = getProjectById(projectId);
             if (!p) return;
             const c = getClientById(p.clientId);
-            const curr = p.currency || state.currency;
+            const curr = p.currency || 'ج.م';
             const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
             const svcs = (Array.isArray(p.services) ? p.services : [p.serviceType]).join('، ');
             const logoHtml = state.logo ? `<img src="${state.logo}" style="width:60px;height:60px;object-fit:contain;border-radius:12px;">` : '';
@@ -2565,47 +2892,63 @@
             if (!picker.value) picker.value = new Date().toISOString().slice(0, 7);
             const month = picker.value;
             const monthPays = state.payments.filter(pay => (pay.date || '').startsWith(month));
-            const totalCollected = monthPays.reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-            const byTeam = {};
-            const byService = {};
+            const totalByCurr = {};
+            const byTeam = {};     // { memberName: { pct, shares: { curr: amount } } }
+            const byService = {};  // { svcName: { curr: amount } }
+
             monthPays.forEach(pay => {
+                const amt = Number(pay.amount) || 0;
+                const curr = getPaymentCurrency(pay);
+                addToCurrencyMap(totalByCurr, curr, amt);
+
                 const p = getProjectById(pay.projectId);
                 if (!p) return;
-                const amt = Number(pay.amount) || 0;
+
                 if (p.teamMember) {
                     const tm = state.team.find(m => m.name === p.teamMember);
                     const pct = tm ? (Number(tm.pct) || 0) : 0;
-                    if (!byTeam[p.teamMember]) byTeam[p.teamMember] = { total: 0, share: 0, pct };
-                    byTeam[p.teamMember].total += amt;
-                    byTeam[p.teamMember].share += amt * (pct / 100);
+                    if (!byTeam[p.teamMember]) byTeam[p.teamMember] = { pct, shares: {} };
+                    addToCurrencyMap(byTeam[p.teamMember].shares, curr, amt * (pct / 100));
                 }
+
                 const svcs = Array.isArray(p.services) && p.services.length ? p.services : [p.serviceType || 'أخرى'];
                 const split = amt / svcs.length;
-                svcs.forEach(s => { byService[s] = (byService[s] || 0) + split; });
+                svcs.forEach(s => {
+                    if (!byService[s]) byService[s] = {};
+                    addToCurrencyMap(byService[s], curr, split);
+                });
             });
 
             document.getElementById('monthlyReportContent').innerHTML = `
-                <div class="brand-hero-gradient text-white p-5 rounded-2xl shadow-sm flex items-center justify-between">
-                    <div><div class="text-xs text-white/80">إجمالي المحصّل خلال شهر ${escapeHTML(month)}</div><div class="text-3xl font-extrabold mt-1">${formatMoney(totalCollected)}</div></div>
-                    <div class="text-xs bg-white/15 px-3 py-1.5 rounded-xl font-bold">${monthPays.length} دفعة</div>
+                <div class="brand-hero-gradient text-white p-5 rounded-2xl shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs text-white/85 font-bold">إجمالي المحصّل خلال شهر ${escapeHTML(month)} (كل عملة على حدة)</div>
+                        <div class="text-xs bg-white/15 px-3 py-1 rounded-xl font-bold">${monthPays.length} دفعة</div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        ${Object.keys(totalByCurr).length ? renderCurrencyTotalsHTML(totalByCurr, { dark: true }) : '<div class="text-lg font-extrabold">لا توجد تحصيلات في هذا الشهر</div>'}
+                    </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                        <h4 class="font-extrabold text-slate-800 text-sm mb-3">مستحقات أعضاء الفريق (حسب النسبة ٪)</h4>
-                        <div class="space-y-2">${Object.keys(byTeam).length ? Object.entries(byTeam).map(([name, d]) => `
-                            <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 text-xs">
-                                <div><strong>${escapeHTML(name)}</strong> <span class="text-slate-400">(${d.pct}%)</span></div>
-                                <strong class="brand-text">${formatMoney(Math.round(d.share))}</strong>
+                        <h4 class="font-extrabold text-slate-800 text-sm mb-3">مستحقات أعضاء الفريق (حسب النسبة والعملة)</h4>
+                        <div class="space-y-2.5">${Object.keys(byTeam).length ? Object.entries(byTeam).map(([name, d]) => `
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+                                <div class="flex justify-between items-center text-xs">
+                                    <strong>${escapeHTML(name)}</strong>
+                                    <span class="text-slate-500 font-bold">النسبة: ${d.pct}%</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">${renderCurrencyTotalsHTML(d.shares, { compact: true })}</div>
                             </div>`).join('') : '<p class="text-xs text-slate-400">لا توجد دفعات مرتبطة بالفريق في هذا الشهر</p>'}
                         </div>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                        <h4 class="font-extrabold text-slate-800 text-sm mb-3">التوزيع حسب نوع الخدمة</h4>
-                        <div class="space-y-2">${Object.keys(byService).length ? Object.entries(byService).map(([svc, val]) => `
-                            <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 text-xs">
-                                <span class="font-bold text-slate-700">${escapeHTML(svc)}</span>
-                                <strong class="text-emerald-700">${formatMoney(Math.round(val))}</strong>
+                        <h4 class="font-extrabold text-slate-800 text-sm mb-3">التوزيع حسب نوع الخدمة والعملة</h4>
+                        <div class="space-y-2.5">${Object.keys(byService).length ? Object.entries(byService).map(([svc, currMap]) => `
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+                                <div class="text-xs font-bold text-slate-700">${escapeHTML(svc)}</div>
+                                <div class="flex flex-wrap gap-1.5">${renderCurrencyTotalsHTML(currMap, { compact: true })}</div>
                             </div>`).join('') : '<p class="text-xs text-slate-400">لا توجد بيانات لهذا الشهر</p>'}
                         </div>
                     </div>
@@ -2625,7 +2968,7 @@
         function updateCalculator() {
             const price = Number(document.getElementById('calcPricePerPage').value) || 0;
             const pages = Number(document.getElementById('calcPages').value) || 0;
-            const curr = document.getElementById('calcCurrency').value || state.currency;
+            const curr = document.getElementById('calcCurrency').value || 'ج.م';
             document.getElementById('calcTotalDisplay').textContent = formatMoney(price * pages, curr);
         }
         function copyCalculatedQuote() {
@@ -2806,14 +3149,9 @@
 
         // ==================== SETTINGS & BACKUP ====================
         function openSettingsModal() {
-            document.querySelectorAll('.currency-btn').forEach(b => {
-                const active = b.dataset.currency === state.currency;
-                b.className = `currency-btn py-2 rounded-xl border font-bold text-xs transition ${active ? 'brand-btn border-transparent' : 'bg-white text-slate-600 border-slate-200'}`;
-            });
             applyBrandIdentity();
             openModal('settingsModal');
         }
-        function setCurrency(c) { state.currency = c; saveState(); renderAll(); openSettingsModal(); showToast(`تم تغيير العملة إلى ${c}`); }
         function handleChangeAdminPin(e) {
             e.preventDefault();
             const pin = document.getElementById('newAdminPinInput').value.trim();
