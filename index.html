@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -581,6 +580,49 @@
 
                 <!-- ========== 4. PAYMENTS VIEW (PER-CURRENCY ACCOUNTING) ========== -->
                 <section id="view-payments" class="view-section hidden space-y-4">
+                    <!-- Advanced Multi-Criteria Filter Bar -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-filter brand-text text-sm"></i>
+                                <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تصفية تفاصيل المدفوعات والحسابات</h3>
+                                <span id="payFilterSummaryBadge" class="px-2.5 py-0.5 rounded-full brand-soft-bg brand-text text-[11px] font-bold">كل الأعمال</span>
+                            </div>
+                            <button id="payFilterResetBtn" onclick="resetPaymentFilters()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
+                                <i class="fa-solid fa-rotate-left"></i><span>إعادة ضبط الفلترة</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب العملة</label>
+                                <select id="payFilterCurrency" onchange="onPaymentFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
+                                    <option value="all">كل العملات</option>
+                                    <option value="ج.م">ج.م (جنيه مصري)</option>
+                                    <option value="ر.س">ر.س (ريال سعودي)</option>
+                                    <option value="$">$ (دولار أمريكي)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب العميل</label>
+                                <select id="payFilterClient" onchange="onPaymentFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
+                                    <option value="all">كل العملاء</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب عضو الفريق</label>
+                                <select id="payFilterTeam" onchange="onPaymentFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
+                                    <option value="all">كل أعضاء الفريق</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب العمل / المشروع</label>
+                                <select id="payFilterProject" onchange="renderPayments()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
+                                    <option value="all">كل الأعمال والمشاريع</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Summary Cards (Each Currency Separated) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div class="brand-hero-gradient text-white p-4 rounded-2xl shadow-sm">
@@ -620,12 +662,6 @@
                     <div id="paySub-ledger" class="pay-sub-section space-y-3">
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input id="paymentSearch" type="text" oninput="renderPayments()" placeholder="ابحث بالمشروع أو العميل أو الملاحظات..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
-                            <select id="paymentCurrencyFilter" onchange="renderPayments()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none">
-                                <option value="all">كل العملات</option>
-                                <option value="ج.م">ج.م (جنيه)</option>
-                                <option value="ر.س">ر.س (ريال)</option>
-                                <option value="$">$ (دولار)</option>
-                            </select>
                             <select id="paymentMethodFilter" onchange="renderPayments()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none">
                                 <option value="all">كل طرق الدفع</option>
                                 <option value="تحويل بنكي">تحويل بنكي</option>
@@ -2356,6 +2392,8 @@
             const qtp = document.getElementById('quickTaskProject');
             qtp.innerHTML = '<option value="">مشروع (اختياري)</option>' + state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)}</option>`).join('');
 
+            populatePaymentFilters();
+
             const actCount = state.projects.filter(p => p.status !== 'تم التسليم').length;
             const tskCount = state.tasks.filter(t => !t.completed).length;
             const bp = document.getElementById('badgeProjectsDesktop');
@@ -2737,12 +2775,94 @@
             if (tab === 'calculator') updateCalculator();
         }
 
+        function populatePaymentFilters() {
+            const clientSel = document.getElementById('payFilterClient');
+            const teamSel = document.getElementById('payFilterTeam');
+            if (!clientSel || !teamSel) return;
+
+            const curClient = clientSel.value || 'all';
+            clientSel.innerHTML = '<option value="all">كل العملاء</option>' +
+                state.clients.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+            clientSel.value = [...clientSel.options].some(o => o.value === curClient) ? curClient : 'all';
+
+            const curTeam = teamSel.value || 'all';
+            teamSel.innerHTML = '<option value="all">كل أعضاء الفريق</option>' +
+                state.team.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join('');
+            teamSel.value = [...teamSel.options].some(o => o.value === curTeam) ? curTeam : 'all';
+
+            updatePaymentProjectFilterOptions();
+        }
+
+        function updatePaymentProjectFilterOptions() {
+            const projSel = document.getElementById('payFilterProject');
+            if (!projSel) return;
+            const fCurr = document.getElementById('payFilterCurrency').value;
+            const fClient = document.getElementById('payFilterClient').value;
+            const fTeam = document.getElementById('payFilterTeam').value;
+
+            const curProj = projSel.value || 'all';
+            const matchingProjs = state.projects.filter(p => {
+                const matchCurr = fCurr === 'all' || (p.currency || 'ج.م') === fCurr;
+                const matchClient = fClient === 'all' || p.clientId === fClient;
+                const matchTeam = fTeam === 'all' || p.teamMember === fTeam;
+                return matchCurr && matchClient && matchTeam;
+            });
+
+            projSel.innerHTML = '<option value="all">كل الأعمال والمشاريع</option>' +
+                matchingProjs.map(p => {
+                    const c = getClientById(p.clientId);
+                    return `<option value="${p.id}">${escapeHTML(p.title)}${c ? ' — ' + escapeHTML(c.name) : ''}</option>`;
+                }).join('');
+            projSel.value = [...projSel.options].some(o => o.value === curProj) ? curProj : 'all';
+        }
+
+        function onPaymentFilterChange() {
+            updatePaymentProjectFilterOptions();
+            renderPayments();
+        }
+
+        function resetPaymentFilters() {
+            document.getElementById('payFilterCurrency').value = 'all';
+            document.getElementById('payFilterClient').value = 'all';
+            document.getElementById('payFilterTeam').value = 'all';
+            updatePaymentProjectFilterOptions();
+            document.getElementById('payFilterProject').value = 'all';
+            renderPayments();
+        }
+
         function renderPayments() {
+            const fCurr = document.getElementById('payFilterCurrency') ? document.getElementById('payFilterCurrency').value : 'all';
+            const fClient = document.getElementById('payFilterClient') ? document.getElementById('payFilterClient').value : 'all';
+            const fTeam = document.getElementById('payFilterTeam') ? document.getElementById('payFilterTeam').value : 'all';
+            const fProj = document.getElementById('payFilterProject') ? document.getElementById('payFilterProject').value : 'all';
+
+            const isFiltered = fCurr !== 'all' || fClient !== 'all' || fTeam !== 'all' || fProj !== 'all';
+            const resetBtn = document.getElementById('payFilterResetBtn');
+            if (resetBtn) {
+                resetBtn.classList.toggle('hidden', !isFiltered);
+                resetBtn.classList.toggle('flex', isFiltered);
+            }
+
+            const filteredProjects = state.projects.filter(p => {
+                const matchCurr = fCurr === 'all' || (p.currency || 'ج.م') === fCurr;
+                const matchClient = fClient === 'all' || p.clientId === fClient;
+                const matchTeam = fTeam === 'all' || p.teamMember === fTeam;
+                const matchProj = fProj === 'all' || p.id === fProj;
+                return matchCurr && matchClient && matchTeam && matchProj;
+            });
+
+            const badgeEl = document.getElementById('payFilterSummaryBadge');
+            if (badgeEl) {
+                badgeEl.textContent = isFiltered
+                    ? `نتائج الفلترة: ${filteredProjects.length} ${filteredProjects.length === 1 ? 'عمل' : 'أعمال'}`
+                    : `كل الأعمال (${filteredProjects.length})`;
+            }
+
             const revByCurr = {};
             const colByCurr = {};
             const remByCurr = {};
 
-            state.projects.forEach(p => {
+            filteredProjects.forEach(p => {
                 const curr = p.currency || 'ج.م';
                 const price = Number(p.price) || 0;
                 const paid = Number(p.paid) || 0;
@@ -2757,17 +2877,20 @@
             document.getElementById('finTotalRevenue').innerHTML = renderCurrencyTotalsHTML(revByCurr);
 
             const q = (document.getElementById('paymentSearch').value || '').trim().toLowerCase();
-            const currFilter = document.getElementById('paymentCurrencyFilter').value;
             const mth = document.getElementById('paymentMethodFilter').value;
+            const allowedProjectIds = new Set(filteredProjects.map(p => p.id));
 
             const list = state.payments.filter(pay => {
                 const p = getProjectById(pay.projectId);
                 const c = p ? getClientById(p.clientId) : null;
                 const pCurr = getPaymentCurrency(pay);
+                const matchGlobalFilter = isFiltered
+                    ? allowedProjectIds.has(pay.projectId)
+                    : true;
+                const matchCurr = fCurr === 'all' || pCurr === fCurr;
                 const matchSearch = !q || (p && p.title.toLowerCase().includes(q)) || (c && c.name.toLowerCase().includes(q)) || (pay.notes || '').toLowerCase().includes(q);
-                const matchCurr = currFilter === 'all' || pCurr === currFilter;
                 const matchMethod = mth === 'all' || pay.method === mth;
-                return matchSearch && matchCurr && matchMethod;
+                return matchGlobalFilter && matchCurr && matchSearch && matchMethod;
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             document.getElementById('paymentsList').innerHTML = list.length ? list.map(pay => {
@@ -2782,16 +2905,16 @@
                                 <span class="font-bold text-slate-800 text-sm">${escapeHTML(p ? p.title : 'مشروع محذوف')}</span>
                                 <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${cm.badge}">${escapeHTML(cm.name)}</span>
                             </div>
-                            <div class="text-xs text-slate-500 mt-0.5">${escapeHTML(c ? c.name : '—')} • ${escapeHTML(pay.method)} • ${escapeHTML(pay.date)} ${pay.notes ? '• ' + escapeHTML(pay.notes) : ''}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHTML(c ? c.name : '—')} ${p && p.teamMember ? '• ' + escapeHTML(p.teamMember) : ''} • ${escapeHTML(pay.method)} • ${escapeHTML(pay.date)} ${pay.notes ? '• ' + escapeHTML(pay.notes) : ''}</div>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
                             <span class="px-2.5 py-1 rounded-xl border text-sm font-extrabold ${cm.badge}">+ ${formatMoney(pay.amount, curr)}</span>
                             <button onclick="confirmDeletePayment('${pay.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
                         </div>
                     </div>`;
-            }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة مطابقة</p>`;
+            }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة مطابقة للفلترة الحالية</p>`;
 
-            document.getElementById('projectInvoicesList').innerHTML = state.projects.map(p => {
+            document.getElementById('projectInvoicesList').innerHTML = filteredProjects.map(p => {
                 const c = getClientById(p.clientId);
                 const curr = p.currency || 'ج.م';
                 const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
@@ -2802,7 +2925,7 @@
                                 <h4 class="font-extrabold text-slate-800 text-sm">${escapeHTML(p.title)}</h4>
                                 ${renderCurrencyBadge(curr)}
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(c ? c.name : '—')}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(c ? c.name : '—')} ${p.teamMember ? '• ' + escapeHTML(p.teamMember) : ''}</p>
                             <div class="grid grid-cols-3 gap-2 mt-3 p-2.5 rounded-xl bg-slate-50 text-xs text-center">
                                 <div><span class="text-slate-400 block text-[10px]">الإجمالي</span><strong>${formatMoney(p.price, curr)}</strong></div>
                                 <div><span class="text-slate-400 block text-[10px]">المدفوع</span><strong class="text-emerald-700">${formatMoney(p.paid, curr)}</strong></div>
@@ -2813,7 +2936,7 @@
                             <i class="fa-solid fa-file-pdf"></i><span>إصدار فاتورة PDF</span>
                         </button>
                     </div>`;
-            }).join('') || `<p class="col-span-full text-center text-xs text-slate-400 py-8">لا توجد مشاريع</p>`;
+            }).join('') || `<p class="col-span-full text-center text-xs text-slate-400 py-8">لا توجد مشاريع مطابقة للفلترة الحالية</p>`;
 
             if (state.paymentSubTab === 'monthly') renderMonthlyReport();
         }
@@ -3196,4 +3319,3 @@
     </script>
 </body>
 </html>
-```
