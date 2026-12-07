@@ -566,7 +566,11 @@
                             <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                             <input id="clientSearch" type="text" oninput="renderClients()" placeholder="ابحث باسم العميل، رقم الواتساب، أو الجامعة..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 outline-none text-sm">
                         </div>
-                        <div class="flex gap-2 shrink-0">
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button id="clientsDueFilterBtn" onclick="toggleClientsDueFilter()" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs sm:text-sm transition">
+                                <i class="fa-solid fa-clock-rotate-left"></i><span>المتبقي عليهم</span>
+                                <span id="clientsDueCountBadge" class="px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px]">0</span>
+                            </button>
                             <button onclick="openRepliesModal()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl brand-soft-bg brand-text border brand-border font-bold text-xs sm:text-sm transition">
                                 <i class="fa-solid fa-comment-dots"></i><span>ردود على العملاء</span>
                             </button>
@@ -580,49 +584,6 @@
 
                 <!-- ========== 4. PAYMENTS VIEW (PER-CURRENCY ACCOUNTING) ========== -->
                 <section id="view-payments" class="view-section hidden space-y-4">
-                    <!-- Advanced Multi-Criteria Filter Bar -->
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-filter brand-text text-sm"></i>
-                                <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تصفية تفاصيل المدفوعات والحسابات</h3>
-                                <span id="payFilterSummaryBadge" class="px-2.5 py-0.5 rounded-full brand-soft-bg brand-text text-[11px] font-bold">كل الأعمال</span>
-                            </div>
-                            <button id="payFilterResetBtn" onclick="resetPaymentFilters()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
-                                <i class="fa-solid fa-rotate-left"></i><span>إعادة ضبط الفلترة</span>
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب العملة</label>
-                                <select id="payFilterCurrency" onchange="onPaymentFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
-                                    <option value="all">كل العملات</option>
-                                    <option value="ج.م">ج.م (جنيه مصري)</option>
-                                    <option value="ر.س">ر.س (ريال سعودي)</option>
-                                    <option value="$">$ (دولار أمريكي)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب العميل</label>
-                                <select id="payFilterClient" onchange="onPaymentFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
-                                    <option value="all">كل العملاء</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب عضو الفريق</label>
-                                <select id="payFilterTeam" onchange="onPaymentFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
-                                    <option value="all">كل أعضاء الفريق</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">بحسب العمل / المشروع</label>
-                                <select id="payFilterProject" onchange="renderPayments()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
-                                    <option value="all">كل الأعمال والمشاريع</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Summary Cards (Each Currency Separated) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div class="brand-hero-gradient text-white p-4 rounded-2xl shadow-sm">
@@ -648,32 +609,51 @@
                     <!-- Payment Sub-Tabs -->
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm">
                         <div class="flex flex-wrap gap-1">
-                            <button onclick="setPaymentSubTab('breakdown')" data-pay-tab="breakdown" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">تفاصيل الحسابات</button>
+                            <button onclick="setPaymentSubTab('dueclients')" data-pay-tab="dueclients" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                <span>العملاء المتبقي عليهم</span>
+                                <span id="dueClientsTabBadge" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px]">0</span>
+                            </button>
+                            <button onclick="setPaymentSubTab('teamaccounts')" data-pay-tab="teamaccounts" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">حسابات فريق العمل</button>
                             <button onclick="setPaymentSubTab('ledger')" data-pay-tab="ledger" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">سجل الدفعات</button>
                             <button onclick="setPaymentSubTab('invoices')" data-pay-tab="invoices" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">فواتير PDF</button>
                             <button onclick="setPaymentSubTab('monthly')" data-pay-tab="monthly" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">السجل الشهري</button>
                             <button onclick="setPaymentSubTab('calculator')" data-pay-tab="calculator" class="pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">حاسبة الأسعار</button>
                         </div>
                         <button onclick="openPaymentModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition">
-                            <i class="fa-solid fa-plus"></i><span>تسجيل دفعة</span>
+                            <i class="fa-solid fa-plus"></i><span>تسجيل دفعة عميل</span>
                         </button>
                     </div>
 
-                    <!-- Sub-Tab 0: Detailed Financial Breakdown (Interactive with Filters) -->
-                    <div id="paySub-breakdown" class="pay-sub-section space-y-3">
-                        <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                                <i class="fa-solid fa-layer-group brand-text"></i>
-                                <span>طريقة عرض التفاصيل:</span>
-                            </span>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button onclick="setPaymentBreakdownGroup('project')" data-bd-group="project" class="bd-group-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">تفصيلي (لكل عمل)</button>
-                                <button onclick="setPaymentBreakdownGroup('client')" data-bd-group="client" class="bd-group-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">مجمّع حسب العميل</button>
-                                <button onclick="setPaymentBreakdownGroup('team')" data-bd-group="team" class="bd-group-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">مجمّع حسب عضو الفريق</button>
-                                <button onclick="setPaymentBreakdownGroup('currency')" data-bd-group="currency" class="bd-group-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">مجمّع حسب العملة</button>
+                    <!-- Sub-Tab 1: Clients with Remaining Dues -->
+                    <div id="paySub-dueclients" class="pay-sub-section space-y-3">
+                        <div id="dueClientsList" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Sub-Tab 2: Team Accounts (Earned / Paid / Remaining) -->
+                    <div id="paySub-teamaccounts" class="pay-sub-section hidden space-y-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-people-group brand-text"></i>
+                                    <span>حسابات فريق العمل (المستحق / المدفوع / المتبقي)</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">يُحسب المستحق لكل عضو تلقائيًا بناءً على نسبته ٪ من قيمة المشاريع المسندة إليه لكل عملة على حدة.</p>
                             </div>
+                            <button onclick="openTeamPayoutModal()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl brand-btn font-bold text-xs shadow-sm transition">
+                                <i class="fa-solid fa-hand-holding-dollar"></i><span>تسجيل دفعة لعضو فريق</span>
+                            </button>
                         </div>
-                        <div id="paymentsBreakdownContainer" class="space-y-3"></div>
+                        <div id="teamAccountsCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                        <!-- Recent Team Payouts History -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                                <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-receipt brand-text"></i><span>سجل الدفعات المصروفة لأعضاء الفريق</span>
+                                </h4>
+                            </div>
+                            <div id="teamPayoutsLedger" class="divide-y divide-slate-100"></div>
+                        </div>
                     </div>
 
                     <!-- Sub-Tab A: Ledger -->
@@ -1100,6 +1080,63 @@
         </div>
     </div>
 
+    <!-- Team Payout Modal -->
+    <div id="teamPayoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-animate">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-dollar brand-text"></i><span>تسجيل دفعة لعضو فريق</span>
+                </h3>
+                <button onclick="closeModal('teamPayoutModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="teamPayoutForm" onsubmit="handleTeamPayoutSubmit(event)" class="p-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">عضو الفريق *</label>
+                    <select id="teamPayoutMember" required onchange="showTeamPayoutHint()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none"></select>
+                    <div id="teamPayoutHint" class="text-xs text-amber-700 font-bold mt-1.5 hidden"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المدفوع *</label>
+                        <input id="teamPayoutAmount" type="number" min="1" step="any" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">العملة *</label>
+                        <select id="teamPayoutCurrency" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+                            <option value="ج.م">ج.م (جنيه)</option>
+                            <option value="ر.س">ر.س (ريال)</option>
+                            <option value="$">$ (دولار)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ *</label>
+                        <input id="teamPayoutDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">طريقة الصرف</label>
+                        <select id="teamPayoutMethod" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                            <option value="إنستاباي">إنستاباي</option>
+                            <option value="فودافون كاش">فودافون كاش</option>
+                            <option value="تحويل بنكي">تحويل بنكي</option>
+                            <option value="مدى/STC Pay">مدى/STC Pay</option>
+                            <option value="نقدي">نقدي</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات (اختياري)</label>
+                    <input id="teamPayoutNotes" type="text" placeholder="مثال: مستحقات مشروع تدقيق رسالة..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl brand-btn font-bold text-sm">حفظ الدفعة</button>
+                    <button type="button" onclick="closeModal('teamPayoutModal')" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Edit Task Modal -->
     <div id="editTaskModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-animate">
@@ -1444,8 +1481,8 @@
             activeTab: 'dashboard',
             portalTab: 'portfolio',
             portalMgrTab: 'contact',
-            paymentSubTab: 'breakdown',
-            paymentBreakdownGroup: 'project',
+            paymentSubTab: 'dueclients',
+            clientsDueOnly: false,
             taskFilter: 'all',
             sidebarCollapsed: false,
             currency: 'ج.م',
@@ -1463,6 +1500,7 @@
             clients: [],
             projects: [],
             payments: [],
+            teamPayouts: [],
             tasks: [],
             team: [],
             replyTemplates: [],
@@ -1605,6 +1643,7 @@
                 }));
             }
             if (Array.isArray(data.payments)) state.payments = data.payments;
+            if (Array.isArray(data.teamPayouts)) state.teamPayouts = data.teamPayouts;
             if (Array.isArray(data.tasks)) state.tasks = data.tasks;
             if (Array.isArray(data.team)) {
                 state.team = data.team.map(m => ({
@@ -1764,6 +1803,7 @@
                     clients: state.clients,
                     projects: state.projects,
                     payments: state.payments,
+                    teamPayouts: state.teamPayouts,
                     tasks: state.tasks,
                     team: state.team,
                     replyTemplates: state.replyTemplates,
@@ -2414,8 +2454,6 @@
             const qtp = document.getElementById('quickTaskProject');
             qtp.innerHTML = '<option value="">مشروع (اختياري)</option>' + state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)}</option>`).join('');
 
-            populatePaymentFilters();
-
             const actCount = state.projects.filter(p => p.status !== 'تم التسليم').length;
             const tskCount = state.tasks.filter(t => !t.completed).length;
             const bp = document.getElementById('badgeProjectsDesktop');
@@ -2646,27 +2684,62 @@
         }
 
         // ==================== 3. CLIENTS & REPLY TEMPLATES ====================
+        function toggleClientsDueFilter() {
+            state.clientsDueOnly = !state.clientsDueOnly;
+            renderClients();
+        }
+
+        function getClientRemainingMap(clientId) {
+            const remMap = {};
+            state.projects.filter(p => p.clientId === clientId).forEach(p => {
+                const r = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
+                if (r > 0) addToCurrencyMap(remMap, p.currency || 'ج.م', r);
+            });
+            return remMap;
+        }
+
         function renderClients() {
             const q = (document.getElementById('clientSearch').value || '').trim().toLowerCase();
-            const list = state.clients.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.org || '').toLowerCase().includes(q));
+            const allDueClientsCount = state.clients.filter(c => Object.keys(getClientRemainingMap(c.id)).length > 0).length;
+            const dueBadge = document.getElementById('clientsDueCountBadge');
+            if (dueBadge) dueBadge.textContent = allDueClientsCount;
+            const dueBtn = document.getElementById('clientsDueFilterBtn');
+            if (dueBtn) {
+                dueBtn.className = state.clientsDueOnly
+                    ? 'flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition'
+                    : 'flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs sm:text-sm transition';
+            }
+
+            const list = state.clients.filter(c => {
+                const matchesSearch = !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.org || '').toLowerCase().includes(q);
+                if (!matchesSearch) return false;
+                if (state.clientsDueOnly) return Object.keys(getClientRemainingMap(c.id)).length > 0;
+                return true;
+            });
             const box = document.getElementById('clientsList');
-            if (!list.length) { box.innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">لا يوجد عملاء مطابقون</div>`; return; }
+            if (!list.length) {
+                box.innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">${state.clientsDueOnly ? 'لا يوجد عملاء عليهم دفعات متبقية حاليًا 🎉' : 'لا يوجد عملاء مطابقون'}</div>`;
+                return;
+            }
 
             box.innerHTML = list.map(c => {
                 const projs = state.projects.filter(p => p.clientId === c.id);
-                const remMap = {};
-                projs.forEach(p => {
-                    const r = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
-                    if (r > 0) addToCurrencyMap(remMap, p.currency || 'ج.م', r);
-                });
+                const remMap = getClientRemainingMap(c.id);
+                const hasDue = Object.keys(remMap).length > 0;
+                const dueTextStr = Object.entries(remMap).map(([curr, val]) => formatMoney(val, curr)).join(' و ');
+                const reminderMsg = `السلام عليكم ${c.name}، نود تذكيركم بلطف بأن المبلغ المتبقي على حسابكم لدى مركز فائق للخدمات البحثية هو: ${dueTextStr}. شاكرين لكم تعاونكم الدائم.`;
+
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between gap-3">
+                    <div class="bg-white rounded-2xl border ${hasDue ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200/80'} shadow-sm p-4 flex flex-col justify-between gap-3">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-10 h-10 rounded-xl brand-soft-bg brand-text font-extrabold flex items-center justify-center shrink-0">${escapeHTML((c.name || 'ع').charAt(0))}</div>
+                                    <div class="w-10 h-10 rounded-xl ${hasDue ? 'bg-amber-100 text-amber-800' : 'brand-soft-bg brand-text'} font-extrabold flex items-center justify-center shrink-0">${escapeHTML((c.name || 'ع').charAt(0))}</div>
                                     <div class="min-w-0">
-                                        <h4 class="font-extrabold text-slate-800 text-sm truncate">${escapeHTML(c.name)}</h4>
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h4 class="font-extrabold text-slate-800 text-sm truncate">${escapeHTML(c.name)}</h4>
+                                            ${hasDue ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">عليه دفعة متبقية</span>' : ''}
+                                        </div>
                                         <p class="text-xs text-slate-500 truncate">${escapeHTML(c.org || 'عميل مستقل')}</p>
                                     </div>
                                 </div>
@@ -2675,11 +2748,11 @@
                                     <button onclick="confirmDeleteClient('${c.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-2 mt-3 p-2.5 rounded-xl bg-slate-50 text-xs">
+                            <div class="grid grid-cols-2 gap-2 mt-3 p-2.5 rounded-xl ${hasDue ? 'bg-amber-50/60 border border-amber-100' : 'bg-slate-50'} text-xs">
                                 <div><span class="text-slate-400 block text-[10px]">المشاريع</span><strong>${projs.length}</strong></div>
                                 <div>
-                                    <span class="text-slate-400 block text-[10px]">المتبقي</span>
-                                    <div class="flex flex-wrap gap-1 mt-0.5">${Object.keys(remMap).length ? renderCurrencyTotalsHTML(remMap, { compact: true }) : '<strong class="text-emerald-600">خالص</strong>'}</div>
+                                    <span class="${hasDue ? 'text-amber-700 font-bold' : 'text-slate-400'} block text-[10px]">مقدار المتبقي عليه</span>
+                                    <div class="flex flex-wrap gap-1 mt-0.5">${hasDue ? renderCurrencyTotalsHTML(remMap, { compact: true }) : '<strong class="text-emerald-600">خالص</strong>'}</div>
                                 </div>
                             </div>
                             <div class="mt-2 flex items-center justify-between text-xs">
@@ -2687,104 +2760,15 @@
                                 <button onclick="copyText('${escapeHTML(c.phone)}','تم نسخ الرقم')" class="brand-text font-bold text-[11px]">نسخ</button>
                             </div>
                         </div>
-                        <button onclick="openWhatsApp('${escapeHTML(c.phone)}','السلام عليكم ${escapeHTML(c.name)}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2">
-                            <i class="fa-brands fa-whatsapp text-base"></i><span>محادثة واتساب</span>
-                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="openWhatsApp('${escapeHTML(c.phone)}',${JSON.stringify(hasDue ? reminderMsg : 'السلام عليكم ' + c.name)})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-base"></i><span>${hasDue ? 'تذكير بالدفعة' : 'محادثة واتساب'}</span>
+                            </button>
+                        </div>
                     </div>`;
             }).join('');
         }
-
-        function openClientModal(id = null) {
-            const c = id ? getClientById(id) : null;
-            document.getElementById('clientModalTitle').textContent = c ? 'تعديل العميل' : 'إضافة عميل جديد';
-            document.getElementById('clientId').value = c ? c.id : '';
-            document.getElementById('clientName').value = c ? c.name : '';
-            document.getElementById('clientPhone').value = c ? c.phone : '';
-            document.getElementById('clientOrg').value = c ? (c.org || '') : '';
-            document.getElementById('clientNotes').value = c ? (c.notes || '') : '';
-            openModal('clientModal');
-        }
-
-        function handleClientSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('clientId').value;
-            const item = {
-                id: id || ('cl_' + Date.now()),
-                name: document.getElementById('clientName').value.trim(),
-                phone: document.getElementById('clientPhone').value.trim(),
-                org: document.getElementById('clientOrg').value.trim(),
-                notes: document.getElementById('clientNotes').value.trim(),
-                isSample: false
-            };
-            if (id) state.clients[state.clients.findIndex(x => x.id === id)] = item;
-            else state.clients.push(item);
-            saveState(); closeModal('clientModal'); renderAll();
-            showToast(id ? 'تم تحديث العميل' : 'تمت إضافة العميل');
-        }
-
-        function confirmDeleteClient(id) {
-            openConfirm('حذف العميل', 'هل أنت متأكد من حذف هذا العميل؟', () => {
-                state.clients = state.clients.filter(x => x.id !== id);
-                saveState(); renderAll(); showToast('تم حذف العميل');
-            });
-        }
-
-        function openRepliesModal() {
-            const sel = document.getElementById('replyTargetClient');
-            sel.innerHTML = '<option value="">-- اختر عميلًا لإرسال الرد له --</option>' + state.clients.map(c => `<option value="${escapeHTML(c.phone)}">${escapeHTML(c.name)}</option>`).join('');
-            resetReplyForm();
-            renderReplyTemplates();
-            openModal('repliesModal');
-        }
-        function resetReplyForm() {
-            document.getElementById('replyTemplateId').value = '';
-            document.getElementById('replyTemplateTitle').value = '';
-            document.getElementById('replyTemplateBody').value = '';
-        }
-        function handleReplyTemplateSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('replyTemplateId').value;
-            const item = { id: id || ('rep_' + Date.now()), title: document.getElementById('replyTemplateTitle').value.trim(), body: document.getElementById('replyTemplateBody').value.trim() };
-            if (id) state.replyTemplates[state.replyTemplates.findIndex(x => x.id === id)] = item;
-            else state.replyTemplates.unshift(item);
-            saveState(); resetReplyForm(); renderReplyTemplates(); showToast('تم حفظ قالب الرد');
-        }
-        function editReplyTemplate(id) {
-            const r = state.replyTemplates.find(x => x.id === id);
-            if (!r) return;
-            document.getElementById('replyTemplateId').value = r.id;
-            document.getElementById('replyTemplateTitle').value = r.title;
-            document.getElementById('replyTemplateBody').value = r.body;
-        }
-        function deleteReplyTemplate(id) {
-            state.replyTemplates = state.replyTemplates.filter(x => x.id !== id);
-            saveState(); renderReplyTemplates(); showToast('تم حذف القالب', 'info');
-        }
-        function sendReplyToSelectedClient(id) {
-            const r = state.replyTemplates.find(x => x.id === id);
-            const phone = document.getElementById('replyTargetClient').value;
-            if (!phone) { showToast('اختر عميلًا من القائمة أعلاه أولًا', 'info'); return; }
-            openWhatsApp(phone, r.body);
-        }
-        function renderReplyTemplates() {
-            document.getElementById('replyTemplatesList').innerHTML = state.replyTemplates.map(r => `
-                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
-                    <div class="flex items-center justify-between">
-                        <strong class="text-xs text-slate-800">${escapeHTML(r.title)}</strong>
-                        <div class="flex gap-1">
-                            <button onclick="editReplyTemplate('${r.id}')" class="p-1 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="deleteReplyTemplate('${r.id}')" class="p-1 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
-                        </div>
-                    </div>
-                    <p class="text-xs text-slate-600 whitespace-pre-line">${escapeHTML(r.body)}</p>
-                    <div class="flex gap-2 pt-1">
-                        <button onclick="copyText(${JSON.stringify(r.body)},'تم نسخ الرد')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">نسخ</button>
-                        <button onclick="sendReplyToSelectedClient('${r.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"><i class="fa-brands fa-whatsapp ml-1"></i>إرسال للعميل</button>
-                    </div>
-                </div>`).join('') || `<p class="text-xs text-slate-400 text-center py-4">لا توجد قوالب محفوظة</p>`;
-        }
-
-        // ==================== 4. PAYMENTS, INVOICES, MONTHLY & CALCULATOR (MULTI-CURRENCY) ====================
+        // ==================== 4. PAYMENTS, DUE CLIENTS, TEAM ACCOUNTS, INVOICES, MONTHLY & CALCULATOR ====================
         function setPaymentSubTab(tab) {
             state.paymentSubTab = tab;
             document.querySelectorAll('.pay-sub-section').forEach(s => s.classList.add('hidden'));
@@ -2792,299 +2776,267 @@
             if (sec) sec.classList.remove('hidden');
             document.querySelectorAll('.pay-subtab-btn').forEach(b => {
                 const active = b.dataset.payTab === tab;
-                b.className = `pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition ${active ? 'brand-btn shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+                b.className = `pay-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${active ? 'brand-btn shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
             });
             if (tab === 'monthly') renderMonthlyReport();
             if (tab === 'calculator') updateCalculator();
         }
 
-        function setPaymentBreakdownGroup(group) {
-            state.paymentBreakdownGroup = group;
-            renderPayments();
-        }
-
-        function renderPaymentBreakdown(filteredProjects) {
-            document.querySelectorAll('.bd-group-btn').forEach(b => {
-                const active = b.dataset.bdGroup === state.paymentBreakdownGroup;
-                b.className = `bd-group-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'brand-btn shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
-            });
-
-            const container = document.getElementById('paymentsBreakdownContainer');
+        function renderDueClientsTab() {
+            const container = document.getElementById('dueClientsList');
+            const badge = document.getElementById('dueClientsTabBadge');
             if (!container) return;
 
-            if (!filteredProjects.length) {
+            const dueEntries = [];
+            state.clients.forEach(client => {
+                const unpaidProjects = state.projects
+                    .filter(p => p.clientId === client.id)
+                    .map(p => ({ ...p, remaining: Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0)) }))
+                    .filter(p => p.remaining > 0);
+
+                if (unpaidProjects.length > 0) {
+                    const remByCurr = {};
+                    unpaidProjects.forEach(p => addToCurrencyMap(remByCurr, p.currency || 'ج.م', p.remaining));
+                    dueEntries.push({ client, unpaidProjects, remByCurr });
+                }
+            });
+
+            if (badge) badge.textContent = dueEntries.length;
+
+            if (!dueEntries.length) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-400">
-                        <i class="fa-solid fa-filter-circle-xmark text-3xl mb-2 text-slate-300"></i>
-                        <p class="text-sm font-bold text-slate-600">لا توجد أعمال مطابقة لخيارات الفلترة الحالية</p>
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-10 text-center space-y-2">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-base">جميع العملاء مسدّدون بالكامل!</h4>
+                        <p class="text-xs text-slate-500">لا توجد أي دفعات متبقية على العملاء في الوقت الحالي.</p>
                     </div>`;
                 return;
             }
 
-            const mode = state.paymentBreakdownGroup;
+            container.innerHTML = dueEntries.map(({ client, unpaidProjects, remByCurr }) => {
+                const dueSummaryText = Object.entries(remByCurr).map(([curr, val]) => formatMoney(val, curr)).join(' و ');
+                const waReminder = `السلام عليكم ${client.name}، نود تذكيركم بلطف بأن المبلغ المتبقي على حسابكم لدى مركز فائق للخدمات البحثية هو: ${dueSummaryText}. نسعد دائمًا بخدمتكم.`;
 
-            // Mode 1: Detailed per Project/Work (shows Client, Team Member, Currency, Price, Paid, Remaining)
-            if (mode === 'project') {
-                container.innerHTML = filteredProjects.map(p => {
-                    const c = getClientById(p.clientId);
-                    const curr = p.currency || 'ج.م';
-                    const cm = getCurrencyMeta(curr);
-                    const price = Number(p.price) || 0;
-                    const paid = Number(p.paid) || 0;
-                    const rem = Math.max(0, price - paid);
-                    const svcs = (Array.isArray(p.services) && p.services.length ? p.services : [p.serviceType || 'خدمة']).join(' • ');
-                    const tmObj = p.teamMember ? state.team.find(m => m.name === p.teamMember) : null;
-                    const tmShare = tmObj ? Math.round(paid * ((Number(tmObj.pct) || 0) / 100)) : 0;
+                return `
+                    <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+                        <div class="p-4 bg-amber-50/70 border-b border-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-base flex items-center justify-center shrink-0">
+                                    ${escapeHTML((client.name || 'ع').charAt(0))}
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-extrabold text-slate-800 text-sm sm:text-base truncate">${escapeHTML(client.name)}</h4>
+                                    <p class="text-xs text-slate-500 truncate">${escapeHTML(client.org || 'عميل')} • ${unpaidProjects.length} ${unpaidProjects.length === 1 ? 'عمل متبقٍ عليه دفعة' : 'أعمال متبقٍ عليها دفعات'}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <div class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs">
+                                    <span class="block text-[10px] font-bold text-amber-700 mb-0.5">إجمالي المتبقي على العميل</span>
+                                    <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(remByCurr, { compact: true })}</div>
+                                </div>
+                                ${client.phone ? `
+                                    <button onclick="openWhatsApp('${escapeHTML(client.phone)}', ${JSON.stringify(waReminder)})" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i><span>تذكير واتساب</span>
+                                    </button>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="divide-y divide-slate-100">
+                            ${unpaidProjects.map(p => {
+                                const curr = p.currency || 'ج.م';
+                                return `
+                                    <div class="p-3.5 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <strong class="text-slate-800 text-xs sm:text-sm">${escapeHTML(p.title)}</strong>
+                                                ${renderCurrencyBadge(curr)}
+                                            </div>
+                                            <div class="text-[11px] text-slate-500 mt-0.5">
+                                                الإجمالي: <strong>${formatMoney(p.price, curr)}</strong> • المدفوع: <strong class="text-emerald-700">${formatMoney(p.paid, curr)}</strong> • التسليم: ${escapeHTML(p.deadline || '—')}
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-extrabold">
+                                                متبقي: ${formatMoney(p.remaining, curr)}
+                                            </span>
+                                            <button onclick="openPaymentModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition">
+                                                <i class="fa-solid fa-plus ml-1"></i>تحصيل
+                                            </button>
+                                        </div>
+                                    </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function getTeamMemberAccountSummary(member) {
+            const earned = {};
+            const paid = {};
+            const remaining = {};
+            const pct = Number(member.pct) || 0;
+
+            state.projects.filter(p => p.teamMember === member.name).forEach(p => {
+                const curr = p.currency || 'ج.م';
+                const share = (Number(p.price) || 0) * (pct / 100);
+                if (share > 0) addToCurrencyMap(earned, curr, share);
+            });
+
+            (state.teamPayouts || []).filter(po => po.memberName === member.name).forEach(po => {
+                const curr = po.currency || 'ج.م';
+                addToCurrencyMap(paid, curr, Number(po.amount) || 0);
+            });
+
+            const allCurrencies = new Set([...Object.keys(earned), ...Object.keys(paid)]);
+            allCurrencies.forEach(curr => {
+                const diff = (earned[curr] || 0) - (paid[curr] || 0);
+                if (Math.round(diff) !== 0) remaining[curr] = diff;
+            });
+
+            return { earned, paid, remaining };
+        }
+
+        function renderTeamAccountsTab() {
+            const cardsEl = document.getElementById('teamAccountsCards');
+            const ledgerEl = document.getElementById('teamPayoutsLedger');
+            if (!cardsEl || !ledgerEl) return;
+
+            if (!state.team.length) {
+                cardsEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">لا يوجد أعضاء فريق مسجلون بعد.</div>`;
+            } else {
+                cardsEl.innerHTML = state.team.map(member => {
+                    const { earned, paid, remaining } = getTeamMemberAccountSummary(member);
+                    const projCount = state.projects.filter(p => p.teamMember === member.name).length;
 
                     return `
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${cm.badge}">${escapeHTML(cm.name)} (${escapeHTML(curr)})</span>
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${rem === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${rem === 0 ? 'تم السداد بالكامل' : 'متبقي عليه سداد'}</span>
-                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHTML(p.status || 'جديد')}</span>
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-10 h-10 rounded-xl brand-soft-bg brand-text font-extrabold flex items-center justify-center shrink-0">
+                                            ${escapeHTML((member.name || 'ف').charAt(0))}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h4 class="font-extrabold text-slate-800 text-sm truncate">${escapeHTML(member.name)}</h4>
+                                            <p class="text-[11px] text-slate-500">النسبة: <strong class="brand-text">${member.pct || 0}%</strong> • ${projCount} ${projCount === 1 ? 'مشروع' : 'مشاريع'}</p>
+                                        </div>
                                     </div>
-                                    <h4 class="font-extrabold text-slate-800 text-sm sm:text-base">${escapeHTML(p.title)}</h4>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(svcs)}</p>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button onclick="openPaymentModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition">
-                                        <i class="fa-solid fa-plus ml-1"></i>دفعة
-                                    </button>
-                                    <button onclick="printProjectInvoicePDF('${p.id}')" class="px-3 py-1.5 rounded-xl brand-soft-bg brand-text border brand-border text-xs font-bold transition">
-                                        <i class="fa-solid fa-file-pdf ml-1"></i>فاتورة
+                                    <button onclick="openTeamPayoutModal('${escapeHTML(member.name)}')" class="px-3 py-1.5 rounded-xl brand-btn text-xs font-bold shrink-0">
+                                        <i class="fa-solid fa-plus ml-1"></i>صرف دفعة
                                     </button>
                                 </div>
-                            </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-regular fa-user brand-text w-4 text-center"></i>
-                                    <span class="text-slate-500">العميل:</span>
-                                    <strong class="text-slate-800">${escapeHTML(c ? c.name : 'غير محدد')}</strong>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid fa-user-tie text-indigo-600 w-4 text-center"></i>
-                                    <span class="text-slate-500">عضو الفريق:</span>
-                                    <strong class="text-slate-800">${escapeHTML(p.teamMember || 'غير معيّن')}</strong>
-                                    ${tmObj ? `<span class="text-[10px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-bold">مستحقه: ${formatMoney(tmShare, curr)} (${tmObj.pct || 0}%)</span>` : ''}
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                                    <span class="block text-[10px] font-bold text-slate-500 mb-0.5">قيمة العمل</span>
-                                    <strong class="text-xs sm:text-sm font-extrabold text-slate-800">${formatMoney(price, curr)}</strong>
-                                </div>
-                                <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
-                                    <span class="block text-[10px] font-bold text-emerald-700 mb-0.5">المحصّل منه</span>
-                                    <strong class="text-xs sm:text-sm font-extrabold text-emerald-700">${formatMoney(paid, curr)}</strong>
-                                </div>
-                                <div class="p-2.5 rounded-xl ${rem > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-slate-50 border-slate-200/70'} border">
-                                    <span class="block text-[10px] font-bold ${rem > 0 ? 'text-amber-700' : 'text-slate-500'} mb-0.5">المتبقي عليه</span>
-                                    <strong class="text-xs sm:text-sm font-extrabold ${rem > 0 ? 'text-amber-700' : 'text-emerald-600'}">${formatMoney(rem, curr)}</strong>
+                                <div class="grid grid-cols-3 gap-2 text-xs">
+                                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                        <span class="block text-[10px] font-bold text-slate-500 mb-1">المستحق للعضو</span>
+                                        <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(earned, { compact: true, zeroText: '0' })}</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                                        <span class="block text-[10px] font-bold text-emerald-700 mb-1">المدفوع له</span>
+                                        <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(paid, { compact: true, zeroText: '0' })}</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200">
+                                        <span class="block text-[10px] font-bold text-amber-700 mb-1">المتبقي له</span>
+                                        <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(remaining, { compact: true, zeroText: '0 (خالص)' })}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>`;
                 }).join('');
-                return;
             }
 
-            // Mode 2, 3, 4: Grouped by Client, Team Member, or Currency
-            const groups = new Map();
-            filteredProjects.forEach(p => {
-                let key = '';
-                let title = '';
-                let subtitle = '';
-                if (mode === 'client') {
-                    const c = getClientById(p.clientId);
-                    key = p.clientId || 'unknown';
-                    title = c ? c.name : 'عميل غير محدد';
-                    subtitle = c && c.org ? c.org : 'عميل';
-                } else if (mode === 'team') {
-                    key = p.teamMember || 'unassigned';
-                    title = p.teamMember || 'غير معيّن لعضو فريق';
-                    const tmObj = p.teamMember ? state.team.find(m => m.name === p.teamMember) : null;
-                    subtitle = tmObj ? `نسبة العضو: ${tmObj.pct || 0}%` : 'بدون نسبة محددة';
-                } else {
-                    const curr = p.currency || 'ج.م';
-                    const cm = getCurrencyMeta(curr);
-                    key = curr;
-                    title = `${cm.name} (${curr})`;
-                    subtitle = 'ملخص الأعمال بهذه العملة';
-                }
-
-                if (!groups.has(key)) {
-                    groups.set(key, { key, title, subtitle, projects: [], rev: {}, col: {}, rem: {}, teamShare: {} });
-                }
-                const g = groups.get(key);
-                g.projects.push(p);
-                const curr = p.currency || 'ج.م';
-                const price = Number(p.price) || 0;
-                const paid = Number(p.paid) || 0;
-                const rem = Math.max(0, price - paid);
-                addToCurrencyMap(g.rev, curr, price);
-                addToCurrencyMap(g.col, curr, paid);
-                addToCurrencyMap(g.rem, curr, rem);
-
-                if (mode === 'team' && p.teamMember) {
-                    const tmObj = state.team.find(m => m.name === p.teamMember);
-                    const pct = tmObj ? (Number(tmObj.pct) || 0) : 0;
-                    addToCurrencyMap(g.teamShare, curr, paid * (pct / 100));
-                }
-            });
-
-            container.innerHTML = [...groups.values()].map(g => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="p-4 bg-slate-50/80 border-b border-slate-100 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h4 class="font-extrabold text-slate-800 text-base">${escapeHTML(g.title)}</h4>
-                                <p class="text-xs text-slate-500">${escapeHTML(g.subtitle)} • ${g.projects.length} ${g.projects.length === 1 ? 'عمل' : 'أعمال'}</p>
+            const payouts = [...(state.teamPayouts || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            ledgerEl.innerHTML = payouts.length ? payouts.map(po => {
+                const cm = getCurrencyMeta(po.currency || 'ج.م');
+                return `
+                    <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <strong class="text-slate-800 text-sm">${escapeHTML(po.memberName)}</strong>
+                                <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${cm.badge}">${escapeHTML(cm.name)}</span>
                             </div>
-                            ${mode === 'team' && Object.keys(g.teamShare).length ? `
-                                <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs">
-                                    <span class="text-indigo-700 font-bold block text-[10px]">مستحق العضو من المحصّل</span>
-                                    <div class="flex flex-wrap gap-1 mt-0.5">${renderCurrencyTotalsHTML(g.teamShare, { compact: true })}</div>
-                                </div>` : ''}
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHTML(po.method || 'تحويل')} • ${escapeHTML(po.date || '')} ${po.notes ? '• ' + escapeHTML(po.notes) : ''}</div>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                            <div class="p-2.5 rounded-xl bg-white border border-slate-200">
-                                <span class="text-[10px] font-bold text-slate-500 block mb-1">إجمالي قيمة الأعمال</span>
-                                <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(g.rev, { compact: true })}</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
-                                <span class="text-[10px] font-bold text-emerald-700 block mb-1">إجمالي المحصّل</span>
-                                <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(g.col, { compact: true })}</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
-                                <span class="text-[10px] font-bold text-amber-700 block mb-1">إجمالي المتبقي</span>
-                                <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(g.rem, { compact: true, zeroText: '0 (خالص)' })}</div>
-                            </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="px-2.5 py-1 rounded-xl border text-sm font-extrabold ${cm.badge}">${formatMoney(po.amount, po.currency || 'ج.م')}</span>
+                            <button onclick="confirmDeleteTeamPayout('${po.id}')" class="p-1.5 text-slate-400 hover:text-red-600" title="حذف الدفعة"><i class="fa-regular fa-trash-can text-xs"></i></button>
                         </div>
-                    </div>
-
-                    <div class="divide-y divide-slate-100">
-                        ${g.projects.map(p => {
-                            const c = getClientById(p.clientId);
-                            const curr = p.currency || 'ج.م';
-                            const price = Number(p.price) || 0;
-                            const paid = Number(p.paid) || 0;
-                            const rem = Math.max(0, price - paid);
-                            return `
-                                <div class="p-3.5 hover:bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                                    <div class="min-w-0 space-y-1">
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            <strong class="text-slate-800 text-xs sm:text-sm">${escapeHTML(p.title)}</strong>
-                                            ${renderCurrencyBadge(curr)}
-                                        </div>
-                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                                            ${mode !== 'client' ? `<span><i class="fa-regular fa-user brand-text ml-1"></i>العميل: <strong class="text-slate-700">${escapeHTML(c ? c.name : '—')}</strong></span>` : ''}
-                                            ${mode !== 'team' ? `<span><i class="fa-solid fa-user-tie text-indigo-600 ml-1"></i>عضو الفريق: <strong class="text-slate-700">${escapeHTML(p.teamMember || 'غير معيّن')}</strong></span>` : ''}
-                                            <span><i class="fa-regular fa-calendar text-slate-400 ml-1"></i>${escapeHTML(p.deadline || '—')}</span>
-                                        </div>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                        <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">قيمة: ${formatMoney(price, curr)}</span>
-                                        <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">محصّل: ${formatMoney(paid, curr)}</span>
-                                        <span class="px-2 py-1 rounded-lg ${rem > 0 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'} font-bold">متبقي: ${formatMoney(rem, curr)}</span>
-                                        <button onclick="openPaymentModal('${p.id}')" class="p-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200" title="تسجيل دفعة لهذا العمل"><i class="fa-solid fa-plus"></i></button>
-                                    </div>
-                                </div>`;
-                        }).join('')}
-                    </div>
-                </div>`).join('');
+                    </div>`;
+            }).join('') : `<p class="p-6 text-center text-xs text-slate-400">لم يتم تسجيل دفعات مصروفة لأعضاء الفريق بعد.</p>`;
         }
 
-        function populatePaymentFilters() {
-            const clientSel = document.getElementById('payFilterClient');
-            const teamSel = document.getElementById('payFilterTeam');
-            if (!clientSel || !teamSel) return;
-
-            const curClient = clientSel.value || 'all';
-            clientSel.innerHTML = '<option value="all">كل العملاء</option>' +
-                state.clients.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
-            clientSel.value = [...clientSel.options].some(o => o.value === curClient) ? curClient : 'all';
-
-            const curTeam = teamSel.value || 'all';
-            teamSel.innerHTML = '<option value="all">كل أعضاء الفريق</option>' +
-                state.team.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join('');
-            teamSel.value = [...teamSel.options].some(o => o.value === curTeam) ? curTeam : 'all';
-
-            updatePaymentProjectFilterOptions();
+        function openTeamPayoutModal(preselectMember = null) {
+            const sel = document.getElementById('teamPayoutMember');
+            if (!state.team.length) {
+                showToast('أضف أعضاء الفريق أولًا من تبويب فريق العمل', 'info');
+                return;
+            }
+            sel.innerHTML = state.team.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)} (${m.pct || 0}%)</option>`).join('');
+            document.getElementById('teamPayoutForm').reset();
+            if (preselectMember && [...sel.options].some(o => o.value === preselectMember)) {
+                sel.value = preselectMember;
+            }
+            document.getElementById('teamPayoutDate').value = getRelativeDateStr(0);
+            showTeamPayoutHint();
+            openModal('teamPayoutModal');
         }
 
-        function updatePaymentProjectFilterOptions() {
-            const projSel = document.getElementById('payFilterProject');
-            if (!projSel) return;
-            const fCurr = document.getElementById('payFilterCurrency').value;
-            const fClient = document.getElementById('payFilterClient').value;
-            const fTeam = document.getElementById('payFilterTeam').value;
+        function showTeamPayoutHint() {
+            const name = document.getElementById('teamPayoutMember').value;
+            const hint = document.getElementById('teamPayoutHint');
+            const member = state.team.find(m => m.name === name);
+            if (!member) { hint.classList.add('hidden'); return; }
+            const { remaining } = getTeamMemberAccountSummary(member);
+            const entries = Object.entries(remaining);
+            if (entries.length) {
+                hint.textContent = 'المتبقي حاليًا للعضو: ' + entries.map(([c, v]) => formatMoney(v, c)).join(' | ');
+                document.getElementById('teamPayoutCurrency').value = entries[0][0];
+            } else {
+                hint.textContent = 'لا يوجد رصيد متبقٍ حاليًا لهذا العضو.';
+            }
+            hint.classList.remove('hidden');
+        }
 
-            const curProj = projSel.value || 'all';
-            const matchingProjs = state.projects.filter(p => {
-                const matchCurr = fCurr === 'all' || (p.currency || 'ج.م') === fCurr;
-                const matchClient = fClient === 'all' || p.clientId === fClient;
-                const matchTeam = fTeam === 'all' || p.teamMember === fTeam;
-                return matchCurr && matchClient && matchTeam;
+        function handleTeamPayoutSubmit(e) {
+            e.preventDefault();
+            const memberName = document.getElementById('teamPayoutMember').value;
+            const amount = Number(document.getElementById('teamPayoutAmount').value) || 0;
+            const currency = document.getElementById('teamPayoutCurrency').value || 'ج.م';
+            if (!memberName || amount <= 0) return;
+
+            if (!Array.isArray(state.teamPayouts)) state.teamPayouts = [];
+            state.teamPayouts.push({
+                id: 'tpo_' + Date.now(),
+                memberName,
+                amount,
+                currency,
+                date: document.getElementById('teamPayoutDate').value,
+                method: document.getElementById('teamPayoutMethod').value,
+                notes: document.getElementById('teamPayoutNotes').value.trim()
             });
-
-            projSel.innerHTML = '<option value="all">كل الأعمال والمشاريع</option>' +
-                matchingProjs.map(p => {
-                    const c = getClientById(p.clientId);
-                    return `<option value="${p.id}">${escapeHTML(p.title)}${c ? ' — ' + escapeHTML(c.name) : ''}</option>`;
-                }).join('');
-            projSel.value = [...projSel.options].some(o => o.value === curProj) ? curProj : 'all';
+            saveState();
+            closeModal('teamPayoutModal');
+            renderAll();
+            showToast('تم تسجيل الدفعة وتحديث حساب عضو الفريق');
         }
 
-        function onPaymentFilterChange() {
-            updatePaymentProjectFilterOptions();
-            renderPayments();
-        }
-
-        function resetPaymentFilters() {
-            document.getElementById('payFilterCurrency').value = 'all';
-            document.getElementById('payFilterClient').value = 'all';
-            document.getElementById('payFilterTeam').value = 'all';
-            updatePaymentProjectFilterOptions();
-            document.getElementById('payFilterProject').value = 'all';
-            renderPayments();
+        function confirmDeleteTeamPayout(id) {
+            openConfirm('حذف دفعة عضو الفريق', 'هل أنت متأكد من حذف هذه الدفعة؟ سيتم إعادة حساب المتبقي للعضو تلقائيًا.', () => {
+                state.teamPayouts = (state.teamPayouts || []).filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('تم حذف الدفعة وتحديث حساب العضو', 'info');
+            });
         }
 
         function renderPayments() {
-            const fCurr = document.getElementById('payFilterCurrency') ? document.getElementById('payFilterCurrency').value : 'all';
-            const fClient = document.getElementById('payFilterClient') ? document.getElementById('payFilterClient').value : 'all';
-            const fTeam = document.getElementById('payFilterTeam') ? document.getElementById('payFilterTeam').value : 'all';
-            const fProj = document.getElementById('payFilterProject') ? document.getElementById('payFilterProject').value : 'all';
-
-            const isFiltered = fCurr !== 'all' || fClient !== 'all' || fTeam !== 'all' || fProj !== 'all';
-            const resetBtn = document.getElementById('payFilterResetBtn');
-            if (resetBtn) {
-                resetBtn.classList.toggle('hidden', !isFiltered);
-                resetBtn.classList.toggle('flex', isFiltered);
-            }
-
-            const filteredProjects = state.projects.filter(p => {
-                const matchCurr = fCurr === 'all' || (p.currency || 'ج.م') === fCurr;
-                const matchClient = fClient === 'all' || p.clientId === fClient;
-                const matchTeam = fTeam === 'all' || p.teamMember === fTeam;
-                const matchProj = fProj === 'all' || p.id === fProj;
-                return matchCurr && matchClient && matchTeam && matchProj;
-            });
-
-            const badgeEl = document.getElementById('payFilterSummaryBadge');
-            if (badgeEl) {
-                badgeEl.textContent = isFiltered
-                    ? `نتائج الفلترة: ${filteredProjects.length} ${filteredProjects.length === 1 ? 'عمل' : 'أعمال'}`
-                    : `كل الأعمال (${filteredProjects.length})`;
-            }
-
             const revByCurr = {};
             const colByCurr = {};
             const remByCurr = {};
 
-            filteredProjects.forEach(p => {
+            state.projects.forEach(p => {
                 const curr = p.currency || 'ج.م';
                 const price = Number(p.price) || 0;
                 const paid = Number(p.paid) || 0;
@@ -3098,23 +3050,18 @@
             document.getElementById('finTotalRemaining').innerHTML = renderCurrencyTotalsHTML(remByCurr);
             document.getElementById('finTotalRevenue').innerHTML = renderCurrencyTotalsHTML(revByCurr);
 
-            renderPaymentBreakdown(filteredProjects);
+            renderDueClientsTab();
+            renderTeamAccountsTab();
 
             const q = (document.getElementById('paymentSearch').value || '').trim().toLowerCase();
             const mth = document.getElementById('paymentMethodFilter').value;
-            const allowedProjectIds = new Set(filteredProjects.map(p => p.id));
 
             const list = state.payments.filter(pay => {
                 const p = getProjectById(pay.projectId);
                 const c = p ? getClientById(p.clientId) : null;
-                const pCurr = getPaymentCurrency(pay);
-                const matchGlobalFilter = isFiltered
-                    ? allowedProjectIds.has(pay.projectId)
-                    : true;
-                const matchCurr = fCurr === 'all' || pCurr === fCurr;
                 const matchSearch = !q || (p && p.title.toLowerCase().includes(q)) || (c && c.name.toLowerCase().includes(q)) || (pay.notes || '').toLowerCase().includes(q);
                 const matchMethod = mth === 'all' || pay.method === mth;
-                return matchGlobalFilter && matchCurr && matchSearch && matchMethod;
+                return matchSearch && matchMethod;
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             document.getElementById('paymentsList').innerHTML = list.length ? list.map(pay => {
@@ -3136,9 +3083,9 @@
                             <button onclick="confirmDeletePayment('${pay.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
                         </div>
                     </div>`;
-            }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة مطابقة للفلترة الحالية</p>`;
+            }).join('') : `<p class="p-8 text-center text-xs text-slate-400">لا توجد دفعات مسجلة</p>`;
 
-            document.getElementById('projectInvoicesList').innerHTML = filteredProjects.map(p => {
+            document.getElementById('projectInvoicesList').innerHTML = state.projects.map(p => {
                 const c = getClientById(p.clientId);
                 const curr = p.currency || 'ج.م';
                 const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
@@ -3160,313 +3107,7 @@
                             <i class="fa-solid fa-file-pdf"></i><span>إصدار فاتورة PDF</span>
                         </button>
                     </div>`;
-            }).join('') || `<p class="col-span-full text-center text-xs text-slate-400 py-8">لا توجد مشاريع مطابقة للفلترة الحالية</p>`;
-        }
-
-        function openPaymentModal(preselectProjectId = null) {
-            const sel = document.getElementById('paymentProjectId');
-            sel.innerHTML = state.projects.length ? state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)} (${escapeHTML(p.currency || 'ج.م')})</option>`).join('') : '<option value="">أضف مشروعًا أولًا</option>';
-            document.getElementById('paymentForm').reset();
-            if (preselectProjectId && [...sel.options].some(o => o.value === preselectProjectId)) {
-                sel.value = preselectProjectId;
-            }
-            document.getElementById('paymentDate').value = getRelativeDateStr(0);
-            showPaymentProjectHint();
-            openModal('paymentModal');
-        }
-        function showPaymentProjectHint() {
-            const p = getProjectById(document.getElementById('paymentProjectId').value);
-            const h = document.getElementById('paymentProjectHint');
-            if (!p) { h.classList.add('hidden'); return; }
-            const curr = p.currency || 'ج.م';
-            h.textContent = `العملة: ${curr} — المتبقي على المشروع: ${formatMoney(Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0)), curr)}`;
-            h.classList.remove('hidden');
-        }
-        function handlePaymentSubmit(e) {
-            e.preventDefault();
-            const pid = document.getElementById('paymentProjectId').value;
-            const p = getProjectById(pid);
-            if (!p) { showToast('اختر مشروعًا صحيحًا', 'error'); return; }
-            const amt = Number(document.getElementById('paymentAmount').value) || 0;
-            const curr = p.currency || 'ج.م';
-            p.paid = (Number(p.paid) || 0) + amt;
-            state.payments.push({ id: 'pay_' + Date.now(), projectId: pid, amount: amt, currency: curr, date: document.getElementById('paymentDate').value, method: document.getElementById('paymentMethod').value, notes: document.getElementById('paymentNotes').value.trim(), isSample: false });
-            saveState(); closeModal('paymentModal'); renderAll(); showToast('تم تسجيل الدفعة وتحديث المشروع');
-        }
-        function confirmDeletePayment(id) {
-            const pay = state.payments.find(x => x.id === id);
-            if (!pay) return;
-            openConfirm('حذف الدفعة', 'سيتم خصم المبلغ من رصيد المشروع المرتبط.', () => {
-                const p = getProjectById(pay.projectId);
-                if (p) p.paid = Math.max(0, (Number(p.paid) || 0) - (Number(pay.amount) || 0));
-                state.payments = state.payments.filter(x => x.id !== id);
-                saveState(); renderAll(); showToast('تم حذف الدفعة');
-            });
-        }
-
-        function printProjectInvoicePDF(projectId) {
-            const p = getProjectById(projectId);
-            if (!p) return;
-            const c = getClientById(p.clientId);
-            const curr = p.currency || 'ج.م';
-            const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
-            const svcs = (Array.isArray(p.services) ? p.services : [p.serviceType]).join('، ');
-            const logoHtml = state.logo ? `<img src="${state.logo}" style="width:60px;height:60px;object-fit:contain;border-radius:12px;">` : '';
-            document.getElementById('printArea').innerHTML = `
-                <div dir="rtl" style="font-family:Cairo,sans-serif;max-width:700px;margin:auto;border:2px solid #e2e8f0;border-radius:16px;padding:28px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid ${state.brandPrimary};padding-bottom:16px;margin-bottom:20px;">
-                        <div style="display:flex;align-items:center;gap:12px;">${logoHtml}<div><h2 style="margin:0;color:${state.brandPrimary};font-size:20px;font-weight:800;">مركز فائق للخدمات البحثية</h2><p style="margin:2px 0 0;font-size:12px;color:#64748b;">فاتورة خدمة بحثية</p></div></div>
-                        <div style="text-align:left;font-size:12px;color:#475569;"><div>التاريخ: ${getRelativeDateStr(0)}</div><div>رقم الفاتورة: #${p.id.slice(-5)}</div></div>
-                    </div>
-                    <div style="margin-bottom:18px;font-size:13px;">
-                        <div><strong>العميل:</strong> ${escapeHTML(c ? c.name : '—')}</div>
-                        <div><strong>الجهة:</strong> ${escapeHTML(c ? (c.org || '—') : '—')}</div>
-                        <div><strong>المشروع:</strong> ${escapeHTML(p.title)}</div>
-                        <div><strong>الخدمات:</strong> ${escapeHTML(svcs)}</div>
-                    </div>
-                    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
-                        <tr style="background:#f8fafc;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:right;">البيان</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:left;">المبلغ</th></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:10px;">إجمالي قيمة العمل</td><td style="border:1px solid #cbd5e1;padding:10px;text-align:left;font-weight:bold;">${formatMoney(p.price, curr)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:10px;">المبلغ المدفوع</td><td style="border:1px solid #cbd5e1;padding:10px;text-align:left;color:#059669;font-weight:bold;">${formatMoney(p.paid, curr)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:10px;">المبلغ المتبقي</td><td style="border:1px solid #cbd5e1;padding:10px;text-align:left;color:#d97706;font-weight:bold;">${formatMoney(rem, curr)}</td></tr>
-                    </table>
-                    <p style="text-align:center;font-size:12px;color:#64748b;">شكرًا لتعاملكم مع مركز فائق للخدمات البحثية — واتساب: +${cleanPhone(state.centerWhatsapp)}</p>
-                </div>`;
-            window.print();
-        }
-
-        function renderMonthlyReport() {
-            const picker = document.getElementById('monthlyReportPicker');
-            if (!picker.value) picker.value = new Date().toISOString().slice(0, 7);
-            const month = picker.value;
-            const monthPays = state.payments.filter(pay => (pay.date || '').startsWith(month));
-
-            const totalByCurr = {};
-            const byTeam = {};     // { memberName: { pct, shares: { curr: amount } } }
-            const byService = {};  // { svcName: { curr: amount } }
-
-            monthPays.forEach(pay => {
-                const amt = Number(pay.amount) || 0;
-                const curr = getPaymentCurrency(pay);
-                addToCurrencyMap(totalByCurr, curr, amt);
-
-                const p = getProjectById(pay.projectId);
-                if (!p) return;
-
-                if (p.teamMember) {
-                    const tm = state.team.find(m => m.name === p.teamMember);
-                    const pct = tm ? (Number(tm.pct) || 0) : 0;
-                    if (!byTeam[p.teamMember]) byTeam[p.teamMember] = { pct, shares: {} };
-                    addToCurrencyMap(byTeam[p.teamMember].shares, curr, amt * (pct / 100));
-                }
-
-                const svcs = Array.isArray(p.services) && p.services.length ? p.services : [p.serviceType || 'أخرى'];
-                const split = amt / svcs.length;
-                svcs.forEach(s => {
-                    if (!byService[s]) byService[s] = {};
-                    addToCurrencyMap(byService[s], curr, split);
-                });
-            });
-
-            document.getElementById('monthlyReportContent').innerHTML = `
-                <div class="brand-hero-gradient text-white p-5 rounded-2xl shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="text-xs text-white/85 font-bold">إجمالي المحصّل خلال شهر ${escapeHTML(month)} (كل عملة على حدة)</div>
-                        <div class="text-xs bg-white/15 px-3 py-1 rounded-xl font-bold">${monthPays.length} دفعة</div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        ${Object.keys(totalByCurr).length ? renderCurrencyTotalsHTML(totalByCurr, { dark: true }) : '<div class="text-lg font-extrabold">لا توجد تحصيلات في هذا الشهر</div>'}
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                        <h4 class="font-extrabold text-slate-800 text-sm mb-3">مستحقات أعضاء الفريق (حسب النسبة والعملة)</h4>
-                        <div class="space-y-2.5">${Object.keys(byTeam).length ? Object.entries(byTeam).map(([name, d]) => `
-                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
-                                <div class="flex justify-between items-center text-xs">
-                                    <strong>${escapeHTML(name)}</strong>
-                                    <span class="text-slate-500 font-bold">النسبة: ${d.pct}%</span>
-                                </div>
-                                <div class="flex flex-wrap gap-1.5">${renderCurrencyTotalsHTML(d.shares, { compact: true })}</div>
-                            </div>`).join('') : '<p class="text-xs text-slate-400">لا توجد دفعات مرتبطة بالفريق في هذا الشهر</p>'}
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                        <h4 class="font-extrabold text-slate-800 text-sm mb-3">التوزيع حسب نوع الخدمة والعملة</h4>
-                        <div class="space-y-2.5">${Object.keys(byService).length ? Object.entries(byService).map(([svc, currMap]) => `
-                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
-                                <div class="text-xs font-bold text-slate-700">${escapeHTML(svc)}</div>
-                                <div class="flex flex-wrap gap-1.5">${renderCurrencyTotalsHTML(currMap, { compact: true })}</div>
-                            </div>`).join('') : '<p class="text-xs text-slate-400">لا توجد بيانات لهذا الشهر</p>'}
-                        </div>
-                    </div>
-                </div>`;
-        }
-
-        function printMonthlyReportPDF() {
-            const month = document.getElementById('monthlyReportPicker').value;
-            document.getElementById('printArea').innerHTML = `
-                <div dir="rtl" style="font-family:Cairo,sans-serif;padding:20px;">
-                    <h2 style="color:${state.brandPrimary};margin-bottom:12px;">مركز فائق للخدمات البحثية — السجل الشهري (${escapeHTML(month)})</h2>
-                    ${document.getElementById('monthlyReportContent').innerHTML}
-                </div>`;
-            window.print();
-        }
-
-        function updateCalculator() {
-            const price = Number(document.getElementById('calcPricePerPage').value) || 0;
-            const pages = Number(document.getElementById('calcPages').value) || 0;
-            const curr = document.getElementById('calcCurrency').value || 'ج.م';
-            document.getElementById('calcTotalDisplay').textContent = formatMoney(price * pages, curr);
-        }
-        function copyCalculatedQuote() {
-            const svc = document.getElementById('calcService').value;
-            const price = Number(document.getElementById('calcPricePerPage').value) || 0;
-            const pages = Number(document.getElementById('calcPages').value) || 0;
-            const curr = document.getElementById('calcCurrency').value;
-            const text = `عرض سعر من مركز فائق للخدمات البحثية:\nالخدمة: ${svc}\nعدد الصفحات: ${pages}\nسعر الصفحة: ${formatMoney(price, curr)}\nالإجمالي: ${formatMoney(price * pages, curr)}`;
-            copyText(text, 'تم نسخ عرض السعر بنجاح');
-        }
-
-        // ==================== 5. DAILY TASKS ====================
-        function setTaskFilter(f) { state.taskFilter = f; renderTasks(); }
-        function renderTasks() {
-            document.querySelectorAll('.task-filter-btn').forEach(b => {
-                const active = b.dataset.taskFilter === state.taskFilter;
-                b.className = `task-filter-btn px-4 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-white brand-text shadow-sm' : 'text-slate-600'}`;
-            });
-            const list = state.tasks.filter(t => state.taskFilter === 'pending' ? !t.completed : state.taskFilter === 'completed' ? t.completed : true);
-            const box = document.getElementById('tasksList');
-            if (!list.length) { box.innerHTML = `<p class="p-8 text-center text-xs text-slate-400">لا توجد مهام</p>`; return; }
-            box.innerHTML = list.map(t => {
-                const p = t.projectId ? getProjectById(t.projectId) : null;
-                return `
-                    <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
-                        <div class="flex items-center gap-3 min-w-0 flex-1">
-                            <button onclick="toggleTaskComplete('${t.id}')" class="w-6 h-6 shrink-0 rounded-lg border-2 flex items-center justify-center ${t.completed ? 'brand-btn border-transparent' : 'border-slate-300 bg-white'}">
-                                ${t.completed ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
-                            </button>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold ${t.completed ? 'task-done-text' : 'text-slate-800'}">${escapeHTML(t.text)}</p>
-                                <div class="flex flex-wrap gap-2 text-[11px] text-slate-500 mt-1">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${escapeHTML(t.priority || 'متوسط')}</span>
-                                    ${p ? `<span class="brand-text font-semibold"><i class="fa-solid fa-folder ml-1"></i>${escapeHTML(p.title)}</span>` : ''}
-                                    ${t.volume ? `<span>${t.volume} ${escapeHTML(t.unit || 'صفحة')}</span>` : ''}
-                                    ${t.assignee ? `<span><i class="fa-solid fa-user-tie ml-1"></i>${escapeHTML(t.assignee)}</span>` : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex gap-1 shrink-0">
-                            <button onclick="openEditTaskModal('${t.id}')" class="p-2 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="deleteTask('${t.id}')" class="p-2 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
-                        </div>
-                    </div>`;
-            }).join('');
-        }
-        function handleQuickTaskSubmit(e) {
-            e.preventDefault();
-            const text = document.getElementById('quickTaskInput').value.trim();
-            if (!text) return;
-            state.tasks.unshift({
-                id: 'tk_' + Date.now(), text,
-                projectId: document.getElementById('quickTaskProject').value,
-                priority: document.getElementById('quickTaskPriority').value,
-                assignee: document.getElementById('quickTaskAssignee').value,
-                volume: Number(document.getElementById('quickTaskVolume').value) || 0,
-                unit: document.getElementById('quickTaskUnit').value,
-                completed: false, createdAt: Date.now(), isSample: false
-            });
-            e.target.reset(); saveState(); renderAll(); showToast('تمت إضافة المهمة');
-        }
-        function openEditTaskModal(id) {
-            const t = state.tasks.find(x => x.id === id);
-            if (!t) return;
-            document.getElementById('editTaskId').value = t.id;
-            document.getElementById('editTaskText').value = t.text;
-            document.getElementById('editTaskProject').innerHTML = '<option value="">بدون مشروع</option>' + state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)}</option>`).join('');
-            document.getElementById('editTaskProject').value = t.projectId || '';
-            document.getElementById('editTaskPriority').value = t.priority || 'متوسط';
-            document.getElementById('editTaskAssignee').innerHTML = '<option value="">بدون تعيين</option>' + state.team.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join('');
-            document.getElementById('editTaskAssignee').value = t.assignee || '';
-            document.getElementById('editTaskVolume').value = t.volume || '';
-            document.getElementById('editTaskUnit').value = t.unit || 'صفحة';
-            openModal('editTaskModal');
-        }
-        function handleEditTaskSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('editTaskId').value;
-            const t = state.tasks.find(x => x.id === id);
-            if (!t) return;
-            t.text = document.getElementById('editTaskText').value.trim();
-            t.projectId = document.getElementById('editTaskProject').value;
-            t.priority = document.getElementById('editTaskPriority').value;
-            t.assignee = document.getElementById('editTaskAssignee').value;
-            t.volume = Number(document.getElementById('editTaskVolume').value) || 0;
-            t.unit = document.getElementById('editTaskUnit').value;
-            saveState(); closeModal('editTaskModal'); renderAll(); showToast('تم تعديل المهمة');
-        }
-        function toggleTaskComplete(id) { const t = state.tasks.find(x => x.id === id); if (t) { t.completed = !t.completed; saveState(); renderAll(); } }
-        function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); saveState(); renderAll(); showToast('تم حذف المهمة', 'info'); }
-        function confirmClearCompletedTasks() {
-            const c = state.tasks.filter(t => t.completed);
-            if (!c.length) { showToast('لا توجد مهام مكتملة', 'info'); return; }
-            openConfirm('مسح المهام المكتملة', `حذف ${c.length} مهمة مكتملة؟`, () => { state.tasks = state.tasks.filter(t => !t.completed); saveState(); renderAll(); showToast('تم المسح'); });
-        }
-
-        // ==================== 6. INDEPENDENT TEAM TAB ====================
-        function renderTeamCards() {
-            const box = document.getElementById('teamCardsList');
-            if (!state.team.length) { box.innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">لا يوجد أعضاء فريق بعد</div>`; return; }
-            box.innerHTML = state.team.map(m => {
-                const roles = Array.isArray(m.roles) && m.roles.length ? m.roles : [m.role || 'عضو فريق'];
-                const activeCount = state.projects.filter(p => p.teamMember === m.name && p.status !== 'تم التسليم').length;
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-11 h-11 rounded-xl brand-soft-bg brand-text font-extrabold text-base flex items-center justify-center">${escapeHTML((m.name || 'ف').charAt(0))}</div>
-                                    <div>
-                                        <h4 class="font-extrabold text-slate-800 text-sm">${escapeHTML(m.name)}</h4>
-                                        <span class="text-xs font-bold brand-text">النسبة: ${m.pct || 0}% • ${activeCount} مشاريع جارية</span>
-                                    </div>
-                                </div>
-                                <div class="flex gap-1">
-                                    <button onclick="openTeamMemberModal('${m.id}')" class="p-1.5 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-pen text-xs"></i></button>
-                                    <button onclick="confirmDeleteTeamMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 mt-3">
-                                ${roles.map(r => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">${escapeHTML(r)}</span>`).join('')}
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                            <button onclick="openWhatsApp('${escapeHTML(m.whatsapp || '')}','السلام عليكم ${escapeHTML(m.name)}')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                <i class="fa-brands fa-whatsapp text-sm"></i><span>واتساب</span>
-                            </button>
-                            <button onclick="${m.telegram ? `window.open('https://t.me/${escapeHTML(m.telegram.replace(/^@/,''))}','_blank')` : `showToast('أضف معرّف تليجرام للعضو أولًا','info')`}" class="py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                <i class="fa-brands fa-telegram text-sm"></i><span>تليجرام</span>
-                            </button>
-                        </div>
-                    </div>`;
-            }).join('');
-        }
-
-        function openTeamMemberModal(id = null) {
-            const m = id ? state.team.find(x => x.id === id) : null;
-            const selRoles = m ? (Array.isArray(m.roles) ? m.roles : [m.role]) : ['مدقق لغوي'];
-            document.getElementById('teamRolesCheckboxes').innerHTML = ROLE_OPTIONS.map(r => `
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer">
-                    <input type="checkbox" name="tmRole" value="${escapeHTML(r)}" ${selRoles.includes(r) ? 'checked' : ''} class="accent-teal-700">
-                    <span>${escapeHTML(r)}</span>
-                </label>`).join('');
-            document.getElementById('teamModalTitle').textContent = m ? 'تعديل بيانات العضو' : 'إضافة عضو فريق';
-            document.getElementById('teamMemberId').value = m ? m.id : '';
-            document.getElementById('teamMemberName').value = m ? m.name : '';
-            document.getElementById('teamMemberPct').value = m ? (m.pct || 0) : 50;
-            document.getElementById('teamMemberWhatsapp').value = m ? (m.whatsapp || '') : '';
-            document.getElementById('teamMemberTelegram').value = m ? (m.telegram || '') : '';
-            openModal('teamMemberModal');
+            }).join('') || `<p class="col-span-full text-center text-xs text-slate-400 py-8">لا توجد مشاريع مسجلة</p>`;
         }
 
         function handleTeamMemberSubmit(e) {
@@ -3539,7 +3180,7 @@
         loadState();
         applyBrandIdentity();
         switchPortalTab('portfolio');
-        setPaymentSubTab('breakdown');
+        setPaymentSubTab('dueclients');
         renderClientPortal();
     </script>
 </body>
