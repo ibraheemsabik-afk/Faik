@@ -2761,13 +2761,174 @@
                             </div>
                         </div>
                         <div class="flex gap-2">
-                            <button onclick="openWhatsApp('${escapeHTML(c.phone)}',${JSON.stringify(hasDue ? reminderMsg : 'السلام عليكم ' + c.name)})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                            <button onclick="sendClientWhatsApp('${c.id}', ${hasDue})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
                                 <i class="fa-brands fa-whatsapp text-base"></i><span>${hasDue ? 'تذكير بالدفعة' : 'محادثة واتساب'}</span>
                             </button>
                         </div>
                     </div>`;
             }).join('');
         }
+
+        function sendClientWhatsApp(clientId, isDueReminder = false) {
+            const c = getClientById(clientId);
+            if (!c || !c.phone) {
+                showToast('رقم واتساب العميل غير مسجل', 'error');
+                return;
+            }
+            if (isDueReminder) {
+                const remMap = getClientRemainingMap(clientId);
+                const dueTextStr = Object.entries(remMap).map(([curr, val]) => formatMoney(val, curr)).join(' و ');
+                const msg = dueTextStr
+                    ? `السلام عليكم ${c.name}، نود تذكيركم بلطف بأن المبلغ المتبقي على حسابكم لدى مركز فائق للخدمات البحثية هو: ${dueTextStr}. شاكرين لكم تعاونكم الدائم.`
+                    : `السلام عليكم ${c.name}`;
+                openWhatsApp(c.phone, msg);
+            } else {
+                openWhatsApp(c.phone, `السلام عليكم ${c.name}`);
+            }
+        }
+
+        function openClientModal(id = null) {
+            const c = id ? getClientById(id) : null;
+            document.getElementById('clientModalTitle').textContent = c ? 'تعديل بيانات العميل' : 'إضافة عميل جديد';
+            document.getElementById('clientId').value = c ? c.id : '';
+            document.getElementById('clientName').value = c ? (c.name || '') : '';
+            document.getElementById('clientPhone').value = c ? (c.phone || '') : '';
+            document.getElementById('clientOrg').value = c ? (c.org || '') : '';
+            document.getElementById('clientNotes').value = c ? (c.notes || '') : '';
+            openModal('clientModal');
+        }
+
+        function handleClientSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('clientId').value;
+            const item = {
+                id: id || ('cl_' + Date.now()),
+                name: document.getElementById('clientName').value.trim(),
+                phone: document.getElementById('clientPhone').value.trim(),
+                org: document.getElementById('clientOrg').value.trim(),
+                notes: document.getElementById('clientNotes').value.trim(),
+                isSample: false
+            };
+            if (id) {
+                const idx = state.clients.findIndex(x => x.id === id);
+                if (idx !== -1) state.clients[idx] = item;
+            } else {
+                state.clients.push(item);
+            }
+            saveState();
+            closeModal('clientModal');
+            renderAll();
+            showToast(id ? 'تم تحديث بيانات العميل بنجاح' : 'تمت إضافة العميل بنجاح');
+        }
+
+        function confirmDeleteClient(id) {
+            openConfirm('حذف العميل', 'هل أنت متأكد من حذف هذا العميل من الدليل؟', () => {
+                state.clients = state.clients.filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('تم حذف العميل', 'info');
+            });
+        }
+
+        // --- Client Reply Templates ---
+        function openRepliesModal() {
+            const sel = document.getElementById('replyTargetClient');
+            sel.innerHTML = '<option value="">-- اختر عميلًا للإرسال المباشر (اختياري) --</option>' +
+                state.clients.map(c => `<option value="${c.id}">${escapeHTML(c.name)} (${escapeHTML(c.phone || '')})</option>`).join('');
+            resetReplyForm();
+            renderReplyTemplates();
+            openModal('repliesModal');
+        }
+
+        function resetReplyForm() {
+            document.getElementById('replyTemplateId').value = '';
+            document.getElementById('replyTemplateTitle').value = '';
+            document.getElementById('replyTemplateBody').value = '';
+        }
+
+        function renderReplyTemplates() {
+            const box = document.getElementById('replyTemplatesList');
+            if (!Array.isArray(state.replyTemplates) || !state.replyTemplates.length) {
+                box.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">لا توجد قوالب ردود محفوظة بعد. اكتب أول قالب بالأعلى.</p>`;
+                return;
+            }
+            box.innerHTML = state.replyTemplates.map(tpl => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <strong class="text-xs font-extrabold text-slate-800">${escapeHTML(tpl.title)}</strong>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="editReplyTemplate('${tpl.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 text-xs" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" onclick="deleteReplyTemplate('${tpl.id}')" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 text-xs" title="حذف"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHTML(tpl.body)}</p>
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="copyReplyTemplate('${tpl.id}')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition">
+                            <i class="fa-regular fa-copy ml-1"></i>نسخ الرد
+                        </button>
+                        <button type="button" onclick="sendReplyToClient('${tpl.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">
+                            <i class="fa-brands fa-whatsapp ml-1"></i>إرسال للعميل
+                        </button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function handleReplyTemplateSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('replyTemplateId').value;
+            const title = document.getElementById('replyTemplateTitle').value.trim();
+            const body = document.getElementById('replyTemplateBody').value.trim();
+            if (!title || !body) return;
+            if (!Array.isArray(state.replyTemplates)) state.replyTemplates = [];
+            if (id) {
+                const idx = state.replyTemplates.findIndex(x => x.id === id);
+                if (idx !== -1) state.replyTemplates[idx] = { id, title, body };
+            } else {
+                state.replyTemplates.unshift({ id: 'rep_' + Date.now(), title, body });
+            }
+            saveState();
+            resetReplyForm();
+            renderReplyTemplates();
+            showToast(id ? 'تم تحديث القالب' : 'تم حفظ قالب الرد بنجاح');
+        }
+
+        function editReplyTemplate(id) {
+            const tpl = (state.replyTemplates || []).find(x => x.id === id);
+            if (!tpl) return;
+            document.getElementById('replyTemplateId').value = tpl.id;
+            document.getElementById('replyTemplateTitle').value = tpl.title;
+            document.getElementById('replyTemplateBody').value = tpl.body;
+            document.getElementById('replyTemplateTitle').focus();
+        }
+
+        function deleteReplyTemplate(id) {
+            state.replyTemplates = (state.replyTemplates || []).filter(x => x.id !== id);
+            saveState();
+            renderReplyTemplates();
+            showToast('تم حذف القالب', 'info');
+        }
+
+        function copyReplyTemplate(id) {
+            const tpl = (state.replyTemplates || []).find(x => x.id === id);
+            if (tpl) copyText(tpl.body, 'تم نسخ نص الرد');
+        }
+
+        function sendReplyToClient(id) {
+            const tpl = (state.replyTemplates || []).find(x => x.id === id);
+            if (!tpl) return;
+            const clientId = document.getElementById('replyTargetClient').value;
+            if (!clientId) {
+                showToast('اختر العميل من القائمة بالأعلى أولًا لإرسال الرد عبر واتساب', 'info');
+                return;
+            }
+            const c = getClientById(clientId);
+            if (!c || !c.phone) {
+                showToast('رقم واتساب العميل غير مسجل', 'error');
+                return;
+            }
+            openWhatsApp(c.phone, tpl.body);
+        }
+
         // ==================== 4. PAYMENTS, DUE CLIENTS, TEAM ACCOUNTS, INVOICES, MONTHLY & CALCULATOR ====================
         function setPaymentSubTab(tab) {
             state.paymentSubTab = tab;
@@ -2837,7 +2998,7 @@
                                     <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(remByCurr, { compact: true })}</div>
                                 </div>
                                 ${client.phone ? `
-                                    <button onclick="openWhatsApp('${escapeHTML(client.phone)}', ${JSON.stringify(waReminder)})" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+                                    <button onclick="sendClientWhatsApp('${client.id}', true)" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
                                         <i class="fa-brands fa-whatsapp text-sm"></i><span>تذكير واتساب</span>
                                     </button>` : ''}
                             </div>
@@ -3108,6 +3269,486 @@
                         </button>
                     </div>`;
             }).join('') || `<p class="col-span-full text-center text-xs text-slate-400 py-8">لا توجد مشاريع مسجلة</p>`;
+        }
+
+        function openPaymentModal(preselectProjectId = null) {
+            const sel = document.getElementById('paymentProjectId');
+            if (!state.projects.length) {
+                sel.innerHTML = '<option value="">-- أضف مشروعًا أولًا --</option>';
+            } else {
+                sel.innerHTML = state.projects.map(p => {
+                    const c = getClientById(p.clientId);
+                    return `<option value="${p.id}">${escapeHTML(p.title)} (${escapeHTML(c ? c.name : '—')}) - ${escapeHTML(p.currency || 'ج.م')}</option>`;
+                }).join('');
+            }
+            document.getElementById('paymentModalTitle').textContent = 'تسجيل دفعة مالية';
+            document.getElementById('paymentForm').reset();
+            document.getElementById('paymentId').value = '';
+            document.getElementById('paymentDate').value = getRelativeDateStr(0);
+
+            if (preselectProjectId && state.projects.some(p => p.id === preselectProjectId)) {
+                sel.value = preselectProjectId;
+                const p = getProjectById(preselectProjectId);
+                if (p) {
+                    const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
+                    if (rem > 0) document.getElementById('paymentAmount').value = rem;
+                }
+            }
+            showPaymentProjectHint();
+            openModal('paymentModal');
+        }
+
+        function showPaymentProjectHint() {
+            const pid = document.getElementById('paymentProjectId').value;
+            const hint = document.getElementById('paymentProjectHint');
+            const p = getProjectById(pid);
+            if (!p) {
+                hint.classList.add('hidden');
+                return;
+            }
+            const curr = p.currency || 'ج.م';
+            const rem = Math.max(0, (Number(p.price) || 0) - (Number(p.paid) || 0));
+            hint.textContent = `المتبقي حاليًا على هذا المشروع: ${formatMoney(rem, curr)}`;
+            hint.classList.remove('hidden');
+        }
+
+        function handlePaymentSubmit(e) {
+            e.preventDefault();
+            const projectId = document.getElementById('paymentProjectId').value;
+            if (!projectId) {
+                showToast('يرجى اختيار مشروع مرتبط بالدفعة', 'error');
+                return;
+            }
+            const proj = getProjectById(projectId);
+            if (!proj) return;
+            const amount = Number(document.getElementById('paymentAmount').value) || 0;
+            if (amount <= 0) return;
+
+            const curr = proj.currency || 'ج.م';
+            state.payments.push({
+                id: 'pay_' + Date.now(),
+                projectId,
+                amount,
+                currency: curr,
+                date: document.getElementById('paymentDate').value || getRelativeDateStr(0),
+                method: document.getElementById('paymentMethod').value,
+                notes: document.getElementById('paymentNotes').value.trim(),
+                isSample: false
+            });
+            proj.paid = (Number(proj.paid) || 0) + amount;
+
+            saveState();
+            closeModal('paymentModal');
+            renderAll();
+            showToast('تم تسجيل الدفعة وتحديث رصيد المشروع بنجاح');
+        }
+
+        function confirmDeletePayment(id) {
+            const pay = state.payments.find(x => x.id === id);
+            if (!pay) return;
+            openConfirm('حذف الدفعة', 'سيتم حذف الدفعة وخصم قيمتها من المدفوع للمشروع المرتبط. هل تريد المتابعة؟', () => {
+                const proj = getProjectById(pay.projectId);
+                if (proj) {
+                    proj.paid = Math.max(0, (Number(proj.paid) || 0) - (Number(pay.amount) || 0));
+                }
+                state.payments = state.payments.filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('تم حذف الدفعة وتحديث الحساب', 'info');
+            });
+        }
+
+        function printProjectInvoicePDF(projectId) {
+            const p = getProjectById(projectId);
+            if (!p) return;
+            const c = getClientById(p.clientId);
+            const curr = p.currency || 'ج.م';
+            const price = Number(p.price) || 0;
+            const paid = Number(p.paid) || 0;
+            const rem = Math.max(0, price - paid);
+            const svcs = Array.isArray(p.services) && p.services.length ? p.services.join(' • ') : (p.serviceType || 'خدمة بحثية');
+            const projPayments = state.payments.filter(x => x.projectId === p.id).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const invoiceNo = 'INV-' + String(p.id).replace(/\D/g, '').slice(-5).padStart(4, '0');
+
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = `
+                <div dir="rtl" style="font-family: 'Cairo', sans-serif; color: #1e293b; max-width: 780px; margin: 0 auto;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid ${state.brandPrimary || '#0f766e'}; padding-bottom:16px; margin-bottom:20px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            ${state.logo ? `<img src="${state.logo}" style="width:56px; height:56px; object-fit:contain; border-radius:10px;">` : ''}
+                            <div>
+                                <h1 style="font-size:20px; font-weight:800; margin:0; color:${state.brandPrimary || '#0f766e'};">مركز فائق للخدمات البحثية</h1>
+                                <p style="font-size:12px; color:#64748b; margin:2px 0 0;">فاتورة خدمات بحثية وأكاديمية</p>
+                            </div>
+                        </div>
+                        <div style="text-align:left; font-size:12px;">
+                            <div><strong>رقم الفاتورة:</strong> ${invoiceNo}</div>
+                            <div><strong>التاريخ:</strong> ${getRelativeDateStr(0)}</div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; background:#f8fafc; padding:14px; border-radius:12px; margin-bottom:20px; font-size:13px;">
+                        <div><strong>بيانات العميل:</strong> ${escapeHTML(c ? c.name : '—')}<br><span style="color:#64748b;">${escapeHTML(c && c.org ? c.org : '')} ${c && c.phone ? ' • ' + escapeHTML(c.phone) : ''}</span></div>
+                        <div><strong>حالة العمل:</strong> ${escapeHTML(p.status)}<br><span style="color:#64748b;">موعد التسليم: ${escapeHTML(p.deadline || '—')}</span></div>
+                    </div>
+
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:13px;">
+                        <thead>
+                            <tr style="background:${state.brandPrimary || '#0f766e'}; color:#fff;">
+                                <th style="padding:10px; text-align:right;">البيان / المشروع</th>
+                                <th style="padding:10px; text-align:right;">الخدمات</th>
+                                <th style="padding:10px; text-align:center;">الحجم</th>
+                                <th style="padding:10px; text-align:left;">القيمة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid #e2e8f0;">
+                                <td style="padding:12px 10px; font-weight:700;">${escapeHTML(p.title)}</td>
+                                <td style="padding:12px 10px;">${escapeHTML(svcs)}</td>
+                                <td style="padding:12px 10px; text-align:center;">${p.volume ? `${p.volume} ${escapeHTML(p.volumeUnit || 'صفحة')}` : '—'}</td>
+                                <td style="padding:12px 10px; text-align:left; font-weight:700;">${formatMoney(price, curr)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; text-align:center;">
+                        <div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+                            <div style="font-size:11px; color:#64748b;">الإجمالي</div>
+                            <div style="font-size:16px; font-weight:800;">${formatMoney(price, curr)}</div>
+                        </div>
+                        <div style="padding:12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px;">
+                            <div style="font-size:11px; color:#047857;">المدفوع</div>
+                            <div style="font-size:16px; font-weight:800; color:#047857;">${formatMoney(paid, curr)}</div>
+                        </div>
+                        <div style="padding:12px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px;">
+                            <div style="font-size:11px; color:#b45309;">المتبقي</div>
+                            <div style="font-size:16px; font-weight:800; color:#b45309;">${formatMoney(rem, curr)}</div>
+                        </div>
+                    </div>
+
+                    ${projPayments.length ? `
+                        <h3 style="font-size:13px; font-weight:800; margin-bottom:8px;">سجل الدفعات المستلمة:</h3>
+                        <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px;">
+                            <thead><tr style="background:#f1f5f9;"><th style="padding:8px; text-align:right;">التاريخ</th><th style="padding:8px; text-align:right;">طريقة الدفع</th><th style="padding:8px; text-align:right;">ملاحظات</th><th style="padding:8px; text-align:left;">المبلغ</th></tr></thead>
+                            <tbody>
+                                ${projPayments.map(pay => `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:8px;">${escapeHTML(pay.date)}</td><td style="padding:8px;">${escapeHTML(pay.method)}</td><td style="padding:8px;">${escapeHTML(pay.notes || '—')}</td><td style="padding:8px; text-align:left; font-weight:700;">${formatMoney(pay.amount, getPaymentCurrency(pay))}</td></tr>`).join('')}
+                            </tbody>
+                        </table>` : ''}
+
+                    <div style="border-top:1px solid #e2e8f0; padding-top:12px; text-align:center; font-size:11px; color:#64748b;">
+                        شكرًا لتعاملكم مع مركز فائق للخدمات البحثية • واتساب: +${cleanPhone(state.centerWhatsapp)}
+                    </div>
+                </div>`;
+            window.print();
+        }
+
+        function renderMonthlyReport() {
+            const picker = document.getElementById('monthlyReportPicker');
+            if (!picker.value) picker.value = getRelativeDateStr(0).slice(0, 7);
+            const monthStr = picker.value;
+
+            const monthPayments = state.payments.filter(pay => (pay.date || '').startsWith(monthStr));
+            const totalByCurr = {};
+            const teamByMember = {};
+            const serviceByType = {};
+
+            monthPayments.forEach(pay => {
+                const curr = getPaymentCurrency(pay);
+                const amt = Number(pay.amount) || 0;
+                addToCurrencyMap(totalByCurr, curr, amt);
+
+                const proj = getProjectById(pay.projectId);
+                if (proj) {
+                    if (proj.teamMember) {
+                        const member = state.team.find(m => m.name === proj.teamMember);
+                        const pct = member ? (Number(member.pct) || 0) : 0;
+                        if (!teamByMember[proj.teamMember]) teamByMember[proj.teamMember] = { pct, totals: {} };
+                        addToCurrencyMap(teamByMember[proj.teamMember].totals, curr, amt * (pct / 100));
+                    }
+                    const svcs = Array.isArray(proj.services) && proj.services.length ? proj.services : [proj.serviceType || 'أخرى'];
+                    const share = amt / svcs.length;
+                    svcs.forEach(s => {
+                        if (!serviceByType[s]) serviceByType[s] = {};
+                        addToCurrencyMap(serviceByType[s], curr, share);
+                    });
+                }
+            });
+
+            const container = document.getElementById('monthlyReportContent');
+            container.innerHTML = `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                    <div class="text-xs font-bold text-slate-500">إجمالي المحصّل خلال شهر (${monthStr}) — عدد الدفعات: ${monthPayments.length}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">${renderCurrencyTotalsHTML(totalByCurr, { zeroText: 'لا توجد تحصيلات في هذا الشهر' })}</div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-people-group brand-text"></i><span>مستحقات أعضاء الفريق خلال الشهر</span></h4>
+                        <div class="space-y-2">
+                            ${Object.keys(teamByMember).length ? Object.entries(teamByMember).map(([name, info]) => `
+                                <div class="p-3 rounded-xl bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <div><strong class="text-slate-800">${escapeHTML(name)}</strong> <span class="text-slate-400">(${info.pct}%)</span></div>
+                                    <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(info.totals, { compact: true })}</div>
+                                </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا توجد مستحقات مسجلة في هذا الشهر</p>`}
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-layer-group brand-text"></i><span>التحصيلات حسب نوع الخدمة</span></h4>
+                        <div class="space-y-2">
+                            ${Object.keys(serviceByType).length ? Object.entries(serviceByType).map(([svc, map]) => `
+                                <div class="p-3 rounded-xl bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <strong class="text-slate-800">${escapeHTML(svc)}</strong>
+                                    <div class="flex flex-wrap gap-1">${renderCurrencyTotalsHTML(map, { compact: true })}</div>
+                                </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">لا توجد بيانات خدمات في هذا الشهر</p>`}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function printMonthlyReportPDF() {
+            renderMonthlyReport();
+            const monthStr = document.getElementById('monthlyReportPicker').value || getRelativeDateStr(0).slice(0, 7);
+            const contentHTML = document.getElementById('monthlyReportContent').innerHTML;
+            document.getElementById('printArea').innerHTML = `
+                <div dir="rtl" style="font-family:'Cairo',sans-serif; max-width:780px; margin:0 auto;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid ${state.brandPrimary || '#0f766e'}; padding-bottom:14px; margin-bottom:18px;">
+                        <div>
+                            <h1 style="font-size:20px; font-weight:800; margin:0; color:${state.brandPrimary || '#0f766e'};">مركز فائق للخدمات البحثية</h1>
+                            <p style="font-size:12px; color:#64748b; margin:2px 0 0;">التقرير المالي الشهري — شهر ${monthStr}</p>
+                        </div>
+                        <div style="font-size:12px; color:#475569;">تاريخ الطباعة: ${getRelativeDateStr(0)}</div>
+                    </div>
+                    ${contentHTML}
+                </div>`;
+            window.print();
+        }
+
+        function updateCalculator() {
+            const price = Number(document.getElementById('calcPricePerPage').value) || 0;
+            const pages = Number(document.getElementById('calcPages').value) || 0;
+            const curr = document.getElementById('calcCurrency').value || 'ج.م';
+            const total = price * pages;
+            document.getElementById('calcTotalDisplay').textContent = formatMoney(total, curr);
+        }
+
+        function copyCalculatedQuote() {
+            const svc = document.getElementById('calcService').value;
+            const price = Number(document.getElementById('calcPricePerPage').value) || 0;
+            const pages = Number(document.getElementById('calcPages').value) || 0;
+            const curr = document.getElementById('calcCurrency').value || 'ج.م';
+            const total = formatMoney(price * pages, curr);
+            const msg = `عرض سعر من مركز فائق للخدمات البحثية:\n• الخدمة: ${svc}\n• عدد الصفحات: ${pages} صفحة\n• سعر الصفحة: ${formatMoney(price, curr)}\n• الإجمالي: ${total}`;
+            copyText(msg, 'تم نسخ عرض السعر بنجاح');
+        }
+
+        // ==================== 5. DAILY TASKS ====================
+        function setTaskFilter(filter) {
+            state.taskFilter = filter;
+            renderTasks();
+        }
+
+        function renderTasks() {
+            document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                const active = btn.dataset.taskFilter === state.taskFilter;
+                btn.className = `task-filter-btn px-4 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-white brand-text shadow-sm' : 'text-slate-600'}`;
+            });
+
+            const list = state.tasks.filter(t => {
+                if (state.taskFilter === 'pending') return !t.completed;
+                if (state.taskFilter === 'completed') return t.completed;
+                return true;
+            });
+
+            const pWeight = { 'عاجل': 3, 'متوسط': 2, 'عادي': 1 };
+            list.sort((a, b) => (a.completed !== b.completed ? (a.completed ? 1 : -1) : ((pWeight[b.priority] || 1) - (pWeight[a.priority] || 1)) || ((b.createdAt || 0) - (a.createdAt || 0))));
+
+            const box = document.getElementById('tasksList');
+            if (!list.length) {
+                box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">لا توجد مهام في هذه القائمة حاليًا</div>`;
+                return;
+            }
+
+            const badgeCls = {
+                'عاجل': 'bg-red-50 text-red-600 border-red-200',
+                'متوسط': 'bg-amber-50 text-amber-700 border-amber-200',
+                'عادي': 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+
+            box.innerHTML = list.map(t => {
+                const proj = t.projectId ? getProjectById(t.projectId) : null;
+                return `
+                    <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <button onclick="toggleTaskComplete('${t.id}')" class="w-6 h-6 mt-0.5 shrink-0 rounded-lg border-2 flex items-center justify-center transition ${t.completed ? 'brand-btn border-transparent' : 'border-slate-300 bg-white'}">
+                                ${t.completed ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-semibold ${t.completed ? 'task-done-text' : 'text-slate-800'} break-words">${escapeHTML(t.text)}</p>
+                                <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
+                                    <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${badgeCls[t.priority] || badgeCls['عادي']}">${escapeHTML(t.priority || 'متوسط')}</span>
+                                    ${proj ? `<span class="brand-text font-semibold"><i class="fa-regular fa-folder ml-1"></i>${escapeHTML(proj.title)}</span>` : ''}
+                                    ${t.assignee ? `<span><i class="fa-solid fa-user-tie ml-1 text-slate-400"></i>${escapeHTML(t.assignee)}</span>` : ''}
+                                    ${t.volume ? `<span><i class="fa-regular fa-clock ml-1 text-slate-400"></i>${t.volume} ${escapeHTML(t.unit || 'صفحة')}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openEditTaskModal('${t.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="تعديل"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="deleteTask('${t.id}')" class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="حذف"><i class="fa-regular fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function handleQuickTaskSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById('quickTaskInput');
+            const text = inp.value.trim();
+            if (!text) return;
+            state.tasks.unshift({
+                id: 'tk_' + Date.now(),
+                text,
+                projectId: document.getElementById('quickTaskProject').value,
+                priority: document.getElementById('quickTaskPriority').value,
+                assignee: document.getElementById('quickTaskAssignee').value,
+                volume: Number(document.getElementById('quickTaskVolume').value) || 0,
+                unit: document.getElementById('quickTaskUnit').value,
+                completed: false,
+                createdAt: Date.now(),
+                isSample: false
+            });
+            inp.value = '';
+            document.getElementById('quickTaskVolume').value = '';
+            saveState();
+            renderAll();
+            showToast('تمت إضافة المهمة بنجاح');
+        }
+
+        function toggleTaskComplete(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            t.completed = !t.completed;
+            saveState();
+            renderAll();
+        }
+
+        function openEditTaskModal(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            const pSel = document.getElementById('editTaskProject');
+            pSel.innerHTML = '<option value="">بدون مشروع</option>' + state.projects.map(p => `<option value="${p.id}">${escapeHTML(p.title)}</option>`).join('');
+            const aSel = document.getElementById('editTaskAssignee');
+            aSel.innerHTML = '<option value="">بدون تعيين</option>' + state.team.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join('');
+
+            document.getElementById('editTaskId').value = t.id;
+            document.getElementById('editTaskText').value = t.text || '';
+            pSel.value = t.projectId || '';
+            document.getElementById('editTaskPriority').value = t.priority || 'متوسط';
+            aSel.value = t.assignee || '';
+            document.getElementById('editTaskVolume').value = t.volume || '';
+            document.getElementById('editTaskUnit').value = t.unit || 'صفحة';
+            openModal('editTaskModal');
+        }
+
+        function handleEditTaskSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('editTaskId').value;
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            t.text = document.getElementById('editTaskText').value.trim();
+            t.projectId = document.getElementById('editTaskProject').value;
+            t.priority = document.getElementById('editTaskPriority').value;
+            t.assignee = document.getElementById('editTaskAssignee').value;
+            t.volume = Number(document.getElementById('editTaskVolume').value) || 0;
+            t.unit = document.getElementById('editTaskUnit').value;
+            saveState();
+            closeModal('editTaskModal');
+            renderAll();
+            showToast('تم تحديث المهمة بنجاح');
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('تم حذف المهمة', 'info');
+        }
+
+        function confirmClearCompletedTasks() {
+            const completed = state.tasks.filter(t => t.completed);
+            if (!completed.length) { showToast('لا توجد مهام مكتملة لمسحها', 'info'); return; }
+            openConfirm('مسح المهام المكتملة', `سيتم حذف ${completed.length} مهمة مكتملة. هل تريد المتابعة؟`, () => {
+                state.tasks = state.tasks.filter(t => !t.completed);
+                saveState();
+                renderAll();
+                showToast('تم مسح المهام المكتملة');
+            });
+        }
+
+        // ==================== 6. TEAM ====================
+        function renderTeamCards() {
+            const box = document.getElementById('teamCardsList');
+            if (!state.team.length) {
+                box.innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-400 text-sm">لا يوجد أعضاء فريق مسجلون بعد.</div>`;
+                return;
+            }
+            box.innerHTML = state.team.map(m => {
+                const roles = Array.isArray(m.roles) && m.roles.length ? m.roles : [m.role || 'عضو فريق'];
+                const activeCount = state.projects.filter(p => p.teamMember === m.name && p.status !== 'تم التسليم').length;
+                const { remaining } = getTeamMemberAccountSummary(m);
+                const hasRem = Object.keys(remaining).length > 0;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl brand-soft-bg brand-text font-extrabold text-base flex items-center justify-center shrink-0">${escapeHTML((m.name || 'ف').charAt(0))}</div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-extrabold text-slate-800 text-sm sm:text-base truncate">${escapeHTML(m.name)}</h4>
+                                        <span class="text-xs font-bold brand-text">النسبة: ${m.pct || 0}%</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button onclick="openTeamMemberModal('${m.id}')" class="p-1.5 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    <button onclick="confirmDeleteTeamMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                ${roles.map(r => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${escapeHTML(r)}</span>`).join('')}
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-3 p-2.5 rounded-xl bg-slate-50 text-xs">
+                                <div><span class="text-slate-400 block text-[10px]">مشاريع جارية</span><strong>${activeCount}</strong></div>
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">المتبقي له</span>
+                                    <div class="flex flex-wrap gap-1 mt-0.5">${hasRem ? renderCurrencyTotalsHTML(remaining, { compact: true }) : '<strong class="text-emerald-600">خالص</strong>'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-slate-100">
+                            ${m.whatsapp ? `<button onclick="openWhatsApp('${escapeHTML(m.whatsapp)}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i><span>واتساب</span></button>` : ''}
+                            ${m.telegram ? `<a href="https://t.me/${encodeURIComponent(m.telegram)}" target="_blank" class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs flex items-center justify-center gap-1.5"><i class="fa-brands fa-telegram text-sm"></i><span>تليجرام</span></a>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openTeamMemberModal(id = null) {
+            const m = id ? state.team.find(x => x.id === id) : null;
+            const selectedRoles = m ? (Array.isArray(m.roles) ? m.roles : [m.role]) : ['مدقق لغوي'];
+            document.getElementById('teamRolesCheckboxes').innerHTML = ROLE_OPTIONS.map(r => `
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" name="tmRole" value="${escapeHTML(r)}" ${selectedRoles.includes(r) ? 'checked' : ''} class="accent-teal-700">
+                    <span>${escapeHTML(r)}</span>
+                </label>`).join('');
+
+            document.getElementById('teamModalTitle').textContent = m ? 'تعديل بيانات عضو الفريق' : 'إضافة عضو فريق';
+            document.getElementById('teamMemberId').value = m ? m.id : '';
+            document.getElementById('teamMemberName').value = m ? (m.name || '') : '';
+            document.getElementById('teamMemberPct').value = m ? (m.pct ?? 50) : 50;
+            document.getElementById('teamMemberWhatsapp').value = m ? (m.whatsapp || '') : '';
+            document.getElementById('teamMemberTelegram').value = m ? (m.telegram || '') : '';
+            openModal('teamMemberModal');
         }
 
         function handleTeamMemberSubmit(e) {
