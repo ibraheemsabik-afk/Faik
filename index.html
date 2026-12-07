@@ -44,7 +44,15 @@
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
         .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
-        .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+        /* Ensure bottom navigation bar never overlaps content on mobile & tablet */
+        @media (max-width: 1023px) {
+            .pb-safe {
+                padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)) !important;
+            }
+        }
+        .mobile-bottom-nav {
+            padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+        }
 
         /* ==================== DYNAMIC BRAND VISUAL IDENTITY ==================== */
         :root {
@@ -306,7 +314,7 @@
         </main>
 
         <!-- Portal Footer -->
-        <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+        <footer class="bg-white border-t border-slate-200 pt-5 pb-20 sm:pb-6 text-center text-xs text-slate-500">
             <p class="font-bold text-slate-700">مركز فائق للخدمات البحثية</p>
             <p class="mt-1">جميع الحقوق محفوظة &copy; <span id="footerYear"></span></p>
         </footer>
@@ -802,7 +810,7 @@
         </div>
 
         <!-- Mobile Bottom Nav (6 Tabs) -->
-        <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] px-1 pt-1.5 pb-2">
+        <nav class="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] px-1 pt-1.5">
             <div class="grid grid-cols-6 gap-0.5">
                 <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition">
                     <i class="fa-solid fa-chart-pie text-base mb-0.5"></i><span class="text-[9px] font-bold">الرئيسية</span>
